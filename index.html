@@ -246,7 +246,12 @@ function T(key, params){ let s = (I18N[LANG] && I18N[LANG][key]) || I18N.zh[key]
       orgLog.say(T('org_info', { name: file.name, total: pdf.numPages }));
     } catch (e) { orgLog.say(T('error_prefix', { msg: e.message }), true); }
   }
-  wireDrop('orgDrop', 'orgFile', orgLoad);
+  const orgDrop = document.getElementById('orgDrop');
+  const orgFile = document.getElementById('orgFile');
+  orgDrop.addEventListener('click', () => orgFile.click());
+  orgFile.addEventListener('change', () => { if (orgFile.files[0]) orgLoad(orgFile.files[0]); orgFile.value = ''; });
+  orgDrop.addEventListener('dragover', e => { e.preventDefault(); });
+  orgDrop.addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) orgLoad(f); });
   document.getElementById('orgReverse').onclick = async () => { if (!orgState) return; orgState.items.reverse(); await orgRender(); };
   document.getElementById('orgReset').onclick = async () => {
     if (!orgState) return;
