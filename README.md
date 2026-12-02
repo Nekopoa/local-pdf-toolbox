@@ -40,6 +40,7 @@ LICENSE             MIT
 - [x] v1 已上线：仓库 Nekopoa/local-pdf-toolbox，GitHub Pages https://nekopoa.github.io/local-pdf-toolbox/（2026-12-01，旋转功能已在线上页面实测通过）
 - [x] v1.1 图片转 PDF、PDF 转图片（界面代码同样由 OpenRouter 免费模型生成、逐段验收）
 - [x] v1.2 中英双语界面（右上角 EN / 中文切换，选择会记住；英文文案由 OpenRouter 免费模型翻译）
+- [x] v1.3 五项易用性改进：合并时每个文件可单独选页；拆分支持多个范围各成一文件；旋转可只转选定页；图片转 PDF 可按文件名/大小排序、可选 A4 竖版/横版固定页面（图片居中留白）；PDF 转图片可只导出选定页
 - [ ] v0.4 中英双语界面
 
 ## 名字备选
