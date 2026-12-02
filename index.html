@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>离线 PDF 工具箱</title>
 <script src="vendor/pdf-lib.min.js"></script>
-<script src="vendor/pdf.min.js"></script>
 <script src="rotate.js"></script>
 <script src="stamp.js"></script>
 <script src="batch.js"></script>
@@ -315,7 +314,19 @@
 
 <script>
 const { PDFDocument } = PDFLib;
-pdfjsLib.GlobalWorkerOptions.workerSrc = "vendor/pdf.worker.min.js";
+let _pdfjsPromise = null;
+function loadPdfJs() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if (_pdfjsPromise) return _pdfjsPromise;
+  _pdfjsPromise = new Promise((resolve, reject) => {
+    const sc = document.createElement('script');
+    sc.src = 'vendor/pdf.min.js';
+    sc.onload = () => { pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js'; resolve(window.pdfjsLib); };
+    sc.onerror = () => { _pdfjsPromise = null; reject(new Error('pdf.js failed to load')); };
+    document.head.appendChild(sc);
+  });
+  return _pdfjsPromise;
+}
 
 function fmt(n){ return n<1024? n+" B" : n<1048576? (n/1024).toFixed(1)+" KB" : (n/1048576).toFixed(2)+" MB"; }
 function download(bytes, name){
@@ -453,7 +464,7 @@ function T(key, params){ let s = (I18N[LANG] && I18N[LANG][key]) || I18N.zh[key]
   async function orgLoad(file) {
     try {
       const buffer = await file.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: buffer.slice(0) }).promise;
+      const pdf = await (await loadPdfJs()).getDocument({ data: buffer.slice(0) }).promise;
       orgState = { buffer, name: file.name.replace(/\.pdf$/i, ''), pdf, items: [] };
       for (let i = 0; i < pdf.numPages; i++) orgState.items.push({ src: i, add: 0 });
       document.getElementById('orgGo').disabled = false;
@@ -844,7 +855,7 @@ document.getElementById("compGo").onclick = async ()=>{
   const quality = dpi===110? 0.6 : dpi===200? 0.82 : 0.72;
   try{
     const data = await compFile.arrayBuffer();
-    const pdf = await pdfjsLib.getDocument({data}).promise;
+    const pdf = await (await loadPdfJs()).getDocument({data}).promise;
     const out = await PDFDocument.create();
     for(let i=1;i<=pdf.numPages;i++){
       cLog.say(T('processing_page', {i: i, total: pdf.numPages}));
@@ -1196,7 +1207,7 @@ document.getElementById('p2iFile').onchange = async () => {
     pLog.say('');
   } catch (e) { pLog.say(T('unreadable', {msg: e.message}), true); }
 };
-document.getElementById('p2iGo').onclick = async () => { if (!p2iData) return; const btn = document.getElementById('p2iGo'); btn.disabled = true; try { const pdf = await pdfjsLib.getDocument({ data: p2iData.slice(0) }).promise; const rgText = document.getElementById('p2iPages').value.trim(); let sel = null; if (rgText) sel = parseRange(rgText, pdf.numPages); const idxs = sel || Array.from({ length: pdf.numPages }, (_, i) => i); const N = idxs.length; const scale = parseFloat(document.getElementById('p2iScale').value); for (let k = 0; k < N; k++) { const i = idxs[k] + 1; pLog.say(T('exporting_page', { i: k + 1, total: N })); const page = await pdf.getPage(i); const vp = page.getViewport({ scale }); const cv = document.createElement('canvas'); cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height); const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); await page.render({ canvasContext: cx, viewport: vp }).promise; const blob = await new Promise(r => cv.toBlob(r, 'image/png')); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = p2iName + '-page-' + i + '.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); await new Promise(r => setTimeout(r, 350)); } pLog.say(T('p2i_done', { total: N })); } catch (e) { pLog.say(T('error_prefix', { msg: e.message }), true); } btn.disabled = false; };
+document.getElementById('p2iGo').onclick = async () => { if (!p2iData) return; const btn = document.getElementById('p2iGo'); btn.disabled = true; try { const pdf = await (await loadPdfJs()).getDocument({ data: p2iData.slice(0) }).promise; const rgText = document.getElementById('p2iPages').value.trim(); let sel = null; if (rgText) sel = parseRange(rgText, pdf.numPages); const idxs = sel || Array.from({ length: pdf.numPages }, (_, i) => i); const N = idxs.length; const scale = parseFloat(document.getElementById('p2iScale').value); for (let k = 0; k < N; k++) { const i = idxs[k] + 1; pLog.say(T('exporting_page', { i: k + 1, total: N })); const page = await pdf.getPage(i); const vp = page.getViewport({ scale }); const cv = document.createElement('canvas'); cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height); const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); await page.render({ canvasContext: cx, viewport: vp }).promise; const blob = await new Promise(r => cv.toBlob(r, 'image/png')); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = p2iName + '-page-' + i + '.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); await new Promise(r => setTimeout(r, 350)); } pLog.say(T('p2i_done', { total: N })); } catch (e) { pLog.say(T('error_prefix', { msg: e.message }), true); } btn.disabled = false; };
 </script>
 </body>
 </html>

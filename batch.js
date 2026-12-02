@@ -18,7 +18,7 @@ async function normalizeToA4(arrayBuffer, mode) {
 }
 
 async function rasterizePdf(arrayBuffer, dpi, gray) {
-  const pdf = await pdfjsLib.getDocument({ data: arrayBuffer.slice(0) }).promise;
+  const pdf = await (await loadPdfJs()).getDocument({ data: arrayBuffer.slice(0) }).promise;
   const out = await PDFLib.PDFDocument.create();
   const scale = dpi / 72;
   for (let i = 1; i <= pdf.numPages; i++) {
