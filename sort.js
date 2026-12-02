@@ -96,43 +96,47 @@ function enableSort(container, opts) {
   container.addEventListener('pointerdown', onPointerDown);
 }
 
-async function imgExportBytes(file, rot) {
-  if (rot === 0) {
+async function imgExportBytes(file, rot, quality) {
+  if (quality === 0 && rot === 0) {
     return { buffer: await file.arrayBuffer(), isJpeg: file.type === 'image/jpeg' };
   }
 
   const url = URL.createObjectURL(file);
   const img = new Image();
   await new Promise((resolve, reject) => {
-    img.onload = () => {
-      URL.revokeObjectURL(url);
-      resolve();
-    };
-    img.onerror = (e) => {
-      URL.revokeObjectURL(url);
-      reject(e);
-    };
+    img.onload = resolve;
+    img.onerror = reject;
     img.src = url;
   });
-
-  let canvasWidth, canvasHeight;
-  if (rot === 90 || rot === 270) {
-    canvasWidth = img.naturalHeight;
-    canvasHeight = img.naturalWidth;
-  } else {
-    canvasWidth = img.naturalWidth;
-    canvasHeight = img.naturalHeight;
-  }
+  URL.revokeObjectURL(url);
 
   const canvas = document.createElement('canvas');
-  canvas.width = canvasWidth;
-  canvas.height = canvasHeight;
   const ctx = canvas.getContext('2d');
+  const rad = (rot * Math.PI) / 180;
+  const w = img.width;
+  const h = img.height;
 
-  ctx.translate(canvasWidth / 2, canvasHeight / 2);
-  ctx.rotate((rot * Math.PI) / 180);
-  ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
+  if (rot === 90 || rot === 270) {
+    canvas.width = h;
+    canvas.height = w;
+  } else {
+    canvas.width = w;
+    canvas.height = h;
+  }
 
-  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
-  return { buffer: await blob.arrayBuffer(), isJpeg: false };
+  if (quality > 0) {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+
+  ctx.translate(canvas.width / 2, canvas.height / 2);
+  ctx.rotate(rad);
+  ctx.drawImage(img, -w / 2, -h / 2);
+
+  const mime = quality > 0 ? 'image/jpeg' : 'image/png';
+  const blob = await new Promise((resolve) => {
+    canvas.toBlob(resolve, mime, quality > 0 ? quality : undefined);
+  });
+  const buffer = await blob.arrayBuffer();
+  return { buffer, isJpeg: quality > 0 };
 }
