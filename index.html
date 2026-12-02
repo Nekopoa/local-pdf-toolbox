@@ -9,6 +9,7 @@
 <script src="rotate.js"></script>
 <script src="stamp.js"></script>
 <script src="batch.js"></script>
+<script src="sort.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f6f7f9; color: #1c2333; padding: 20px 14px 48px; }
@@ -24,6 +25,7 @@
   .drop { border: 2px dashed #b9c2d4; border-radius: 10px; padding: 26px 10px; text-align: center; color: #5a6478; font-size: 14px; cursor: pointer; line-height: 1.7; }
   .drop:hover { border-color: #2f6fed; color: #2f6fed; }
   input[type=file] { display: none; }
+  .dragging { opacity: 0.55; box-shadow: 0 2px 10px rgba(0,0,0,.15); }
   .frow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 9px 10px; border: 1px solid #e4e7ee; border-radius: 8px; margin-top: 8px; font-size: 13px; }
   .frow .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .frow .sz { color: #8a93a5; white-space: nowrap; }
@@ -45,7 +47,7 @@
 <body>
 <div class="wrap">
   <div style="text-align:right;margin-bottom:6px;"><button class="mini" id="langBtn">EN</button></div>
-  <h1><span data-i18n="title">离线 PDF 工具箱</span><span class="badge">v1.6</span></h1>
+  <h1><span data-i18n="title">离线 PDF 工具箱</span><span class="badge">v1.7</span></h1>
   <p class="sub" data-i18n="sub">合并、拆分、压缩、旋转、图片转 PDF、PDF 转图片，全部在你这台设备上完成，文件不上传任何服务器。<br>程序库已打包在 vendor/ 里，断网也能打开使用。</p>
 
   <div class="tabs">
@@ -65,6 +67,8 @@
     <div class="drop" id="mergeDrop" data-i18n="merge_drop">点击选择多个 PDF（可多次添加）<br>用 ↑ ↓ 调整合并顺序</div>
     <input type="file" id="mergeFiles" accept="application/pdf" multiple>
     <div id="mergeList"></div>
+    <div style="margin-top:8px;"><button class="mini" id="mergeReverse" data-i18n="org_reverse">一键倒序</button></div>
+    <div class="log" data-i18n="drag_hint">可拖动排序；也可先点选一张，再点目标位置，直接移过去</div>
     <button class="go" id="mergeGo" disabled data-i18n="merge_go">合并并下载</button>
     <div class="stat" id="mergeStat"></div>
     <div class="log" id="mergeLog"></div>
@@ -132,6 +136,7 @@
       <button class="mini" id="orgReset" data-i18n="org_reset">重置</button>
     </div>
     <div id="orgGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:12px;"></div>
+    <div class="log" data-i18n="drag_hint">可拖动排序；也可先点选一张，再点目标位置，直接移过去</div>
     <button class="go" id="orgGo" disabled data-i18n="org_go">按当前顺序生成 PDF 并下载</button>
     <div class="log" id="orgLog"></div>
   </section>
@@ -223,10 +228,12 @@
   <section class="panel" id="p-img2pdf">
     <div class="drop" id="i2pDrop" data-i18n="i2p_drop">点击选择多张图片（JPG / PNG，可多次添加）<br>用 ↑ ↓ 调整页面顺序</div>
     <input type="file" id="i2pFiles" accept="image/jpeg,image/png" multiple>
-    <div id="i2pList"></div>
+    <div id="i2pList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:12px;"></div>
+    <div class="log" data-i18n="drag_hint">可拖动排序；也可先点选一张，再点目标位置，直接移过去</div>
     <div style="margin-top:12px;display:flex;gap:8px;">
       <button class="mini" id="i2pSortName" data-i18n="sort_name">按文件名排序</button>
       <button class="mini" id="i2pSortSize" data-i18n="sort_size">按大小排序</button>
+      <button class="mini" id="i2pReverse" data-i18n="org_reverse">一键倒序</button>
     </div>
     <div class="opt">
       <span data-i18n="i2p_size_label">页面尺寸：</span>
@@ -261,7 +268,7 @@
     <div class="log" id="p2iLog"></div>
   </section>
 
-  <footer>local-pdf-toolbox · v1.6<br><span data-i18n="footer">所有处理都在本地完成，没有服务器接收你的文件</span></footer>
+  <footer>local-pdf-toolbox · v1.7<br><span data-i18n="footer">所有处理都在本地完成，没有服务器接收你的文件</span></footer>
 </div>
 
 <script>
@@ -277,7 +284,7 @@ function download(bytes, name){
 }
 function logger(id){ const el=document.getElementById(id); return { say:(t,err)=>{ el.innerHTML = t; el.className = "log"+(err?" err":""); } }; }
 /* ---------- 中英双语（英文文案由 OpenRouter 免费模型翻译，Yuzu 已验收） ---------- */
-const I18N = { zh: {"title": "离线 PDF 工具箱", "sub": "合并、拆分、压缩、旋转、图片转 PDF、PDF 转图片，全部在你这台设备上完成，文件不上传任何服务器。<br>程序库已打包在 vendor/ 里，断网也能打开使用。", "tab_merge": "合并", "tab_split": "拆分", "tab_compress": "压缩", "tab_rotate": "旋转", "tab_img2pdf": "图片转 PDF", "tab_pdf2img": "PDF 转图片", "merge_drop": "点击选择多个 PDF（可多次添加）<br>用 ↑ ↓ 调整合并顺序", "merge_go": "合并并下载", "split_drop": "点击选择一个 PDF", "split_range_mode": "按范围提取成一个文件", "split_range_ph": "例如 1-3,5,8-10", "split_each_mode": "每一页拆成单独文件（逐个下载）", "split_go": "拆分并下载", "comp_drop": "点击选择一个 PDF", "comp_level_label": "清晰度 / 体积：", "comp_110": "最小体积（110 DPI，适合纯扫描件）", "comp_150": "均衡（150 DPI，推荐）", "comp_200": "更清晰（200 DPI，体积较大）", "comp_note": "压缩原理是把每页重画成图片再组装，扫描件能小很多；代价是文字会变成图片、不能再选中复制。纯文字 PDF 本来就不大，压完可能反而变大，试完会如实告诉你结果。", "comp_go": "压缩并下载", "rot_drop": "点击选择一个 PDF", "rot_90": "顺时针 90°", "rot_go": "旋转并下载", "i2p_drop": "点击选择多张图片（JPG / PNG，可多次添加）<br>用 ↑ ↓ 调整页面顺序", "i2p_go": "生成 PDF 并下载", "p2i_drop": "点击选择一个 PDF", "p2i_level_label": "清晰度：", "p2i_1": "普通（1 倍）", "p2i_2": "清晰（2 倍）", "p2i_3": "超清（3 倍）", "p2i_go": "逐页下载 PNG", "footer": "所有处理都在本地完成，没有服务器接收你的文件", "tab_batch": "批量处理", "batch_drop": "点击选择一个或多个 PDF，统一批量处理<br>也可以拖拽到这里", "batch_op_label": "处理方式：", "op_rotate": "批量旋转", "op_compress": "批量压缩", "op_gray": "转灰度（打印省墨）", "op_a4": "页面统一为 A4", "batch_angle_label": "旋转角度：", "batch_dpi_label": "清晰度（DPI）：", "batch_a4_label": "A4 方向：", "a4_portrait": "A4 竖版", "a4_landscape": "A4 横版", "a4_auto": "按每页方向自动", "batch_clear": "清空列表", "batch_go": "开始批量处理", "batch_doing": "正在处理第 {i} / {total} 个：{name}", "batch_done": "全部完成：共成功处理 {total} 个文件", "batch_empty": "请先添加 PDF 文件", "file_info": "{name} · {size} · 共 {total} 页", "tab_wm": "水印", "wm_drop": "点击选择一个 PDF，给它加水印和页码<br>也可以拖拽到这里", "wm_text_label": "水印文字：", "wm_text_ph": "例如：内部资料", "wm_op_label": "不透明度：", "wm_mode_label": "水印位置：", "wm_mode_diag": "居中斜排", "wm_mode_center": "正中", "wm_mode_br": "右下角", "wm_size_label": "字号：", "size_s": "小", "size_m": "中", "size_l": "大", "wm_nums": "添加页码", "wm_numpos_label": "页码位置：", "pos_bc": "底部居中", "pos_br": "右下角", "wm_numstyle_label": "页码样式：", "ns_plain": "纯数字（1、2、3）", "ns_frac": "分数式（1 / 5）", "ns_page": "英文式（Page 1 of 5）", "wm_go": "添加并下载", "wm_done": "完成：共 {total} 页，已开始下载", "wm_err_empty": "请先填写水印文字，或勾选「添加页码」", "org_drop": "点击选择一个 PDF，在下方整理它的页面顺序<br>也可以拖拽到这里", "tab_organize": "页面整理", "org_go": "按当前顺序生成 PDF 并下载", "org_reverse": "一键倒序", "org_reset": "重置", "org_page": "第 {n} 页", "org_done": "完成：共 {total} 页，已开始下载", "org_rot_badge": "将旋转 {deg}°", "org_info": "{name} · 共 {total} 页（点页面上的按钮删除、排序、旋转）", "org_rendering": "正在生成缩略图…", "merge_pages_ph": "页码（留空=全部，如 1-3,5）", "split_multi_mode": "多个范围，每个范围一个文件", "split_multi_hint": "范围之间用 ; 隔开，例如 1-3;4-6;8（和上面的输入框共用）", "pages_label": "页码范围（留空 = 全部）：", "pages_ph": "例如 1-3,5", "merge_range_err": "「{name}」的页码范围有误：{msg}", "sort_name": "按文件名排序", "sort_size": "按大小排序", "i2p_size_label": "页面尺寸：", "i2p_size_orig": "图片原始尺寸（直接拼接）", "i2p_size_a4p": "A4 竖版（图片居中，空白留边）", "i2p_size_a4l": "A4 横版（图片居中，空白留边）", "merging": "合并中…", "merge_done": "完成：共 {pages} 页，合并后 {size}，已开始下载 merged.pdf", "merge_err": "出错了：{msg}（加密过的 PDF 不能合并）", "unreadable": "读不了这个文件：{msg}", "page_count": "共 {total} 页", "err_range": "页码 {i} 超出范围（共 {total} 页）", "err_badpart": "看不懂这段：{part}", "err_norange": "先填要提取的页码范围", "extracting": "提取中…", "extract_done": "完成：提取了 {count} 页，已开始下载", "splitting_each": "正在逐个下载：第 {i} / {total} 页…", "split_done": "完成：共拆出 {total} 个文件。如果只下来一部分，是浏览器拦了多文件下载，在地址栏允许本站多下载即可。", "error_prefix": "出错了：{msg}", "processing_page": "正在处理第 {i} / {total} 页…", "comp_done": "完成：{from} → {to}，小了 {pct}%，已开始下载", "comp_bigger": "处理完了，但新文件（{to}）没有比原文件（{from}）更小——这份多半是纯文字 PDF，本来就没多少可压的。文件还是下载给你了，用不用随你。", "rot_unreadable": "无法读取该 PDF：{msg}", "unknown_error": "未知错误", "rot_done": "已旋转 {angle}°，共 {pages} 页，文件已下载。", "rot_err": "旋转失败：{msg}", "i2p_done": "完成：{count} 张图片合成一个 PDF（{size}），已开始下载", "exporting_page": "正在导出第 {i} / {total} 页…", "p2i_done": "完成：共导出 {total} 页 PNG。如果只下来一部分，是浏览器拦了多文件下载，在地址栏允许本站多下载即可。"}, en: {"title": "Offline PDF Toolbox", "sub": "Merge, split, compress, rotate, image to PDF, and PDF to images—all done on your device, with no files uploaded to any server.<br>The libraries are bundled locally, so it also works offline.", "tab_merge": "Merge", "tab_split": "Split", "tab_compress": "Compress", "tab_rotate": "Rotate", "tab_img2pdf": "Image to PDF", "tab_pdf2img": "PDF to Images", "merge_drop": "Click to select multiple PDFs (you can add more later)<br>Use ↑ ↓ to adjust merge order", "merge_go": "Merge and Download", "split_drop": "Click to select a PDF", "split_range_mode": "Extract a range into one file", "split_range_ph": "e.g. 1-3,5,8-10", "split_each_mode": "Split every page into separate files (download one by one)", "split_go": "Split and Download", "comp_drop": "Click to select a PDF", "comp_level_label": "Clarity / size:", "comp_110": "Smallest size (110 DPI, best for pure scans)", "comp_150": "Balanced (150 DPI, recommended)", "comp_200": "Sharper (200 DPI, larger size)", "comp_note": "Compression works by rendering each page as an image and reassembling it, so scanned files can become much smaller; the trade-off is that text becomes an image and can no longer be selected or copied. Pure text PDFs are already small, so compression may make them larger—we’ll tell you the actual result honestly.", "comp_go": "Compress and Download", "rot_drop": "Click to select a PDF", "rot_90": "90° clockwise", "rot_go": "Rotate and Download", "i2p_drop": "Click to select multiple images (JPG / PNG, you can add more later)<br>Use ↑ ↓ to adjust page order", "i2p_go": "Generate PDF and Download", "p2i_drop": "Click to select a PDF", "p2i_level_label": "Clarity:", "p2i_1": "Normal (1x)", "p2i_2": "High (2x)", "p2i_3": "Ultra HD (3x)", "p2i_go": "Download each page as PNG", "footer": "All processing happens locally; no server receives your files.", "tab_batch": "Batch Processing", "batch_drop": "Click to choose one or more PDFs for batch processing<br>or drag them here", "batch_op_label": "Processing method:", "op_rotate": "Batch rotate", "op_compress": "Batch compress", "op_gray": "Convert to grayscale (saves ink when printing)", "op_a4": "Make all pages A4", "batch_angle_label": "Rotation angle:", "batch_dpi_label": "Resolution (DPI):", "batch_a4_label": "A4 orientation:", "a4_portrait": "A4 portrait", "a4_landscape": "A4 landscape", "a4_auto": "Auto per page orientation", "batch_clear": "Clear list", "batch_go": "Start batch processing", "batch_doing": "Processing {i} of {total}: {name}", "batch_done": "All done: successfully processed {total} files", "batch_empty": "Please add PDF files first", "file_info": "{name} · {size} · {total} pages total", "tab_wm": "Watermark", "wm_drop": "Click to select a PDF, add a watermark and page numbers<br>or drag and drop here", "wm_text_label": "Watermark text:", "wm_text_ph": "For example: internal materials", "wm_op_label": "Opacity:", "wm_mode_label": "Watermark position:", "wm_mode_diag": "Centered diagonal", "wm_mode_center": "Center", "wm_mode_br": "Bottom right", "wm_size_label": "Font size:", "size_s": "Small", "size_m": "Medium", "size_l": "Large", "wm_nums": "Add page numbers", "wm_numpos_label": "Page number position:", "pos_bc": "Bottom center", "pos_br": "Bottom right", "wm_numstyle_label": "Page number style:", "ns_plain": "Plain numbers (1, 2, 3)", "ns_frac": "Fractional (1 / 5)", "ns_page": "English style (Page 1 of 5)", "wm_go": "Add and download", "wm_done": "Done: total {total} pages, download started", "wm_err_empty": "Please fill in the watermark text first, or check \"Add page numbers\"", "org_drop": "Click to select a PDF, then arrange its page order below<br>or drag and drop it here", "tab_organize": "Organize Pages", "org_go": "Generate and download PDF in the current order", "org_reverse": "Reverse order in one click", "org_reset": "Reset", "org_page": "Page {n}", "org_done": "Done: {total} pages total, download started", "org_rot_badge": "Rotate {deg}°", "org_info": "{name} · {total} pages total (use the buttons on pages to delete, reorder, or rotate)", "org_rendering": "Generating thumbnails…", "merge_pages_ph": "Page numbers (leave blank for all, e.g. 1-3,5)", "split_multi_mode": "Multiple ranges, one file per range", "split_multi_hint": "Separate ranges with ;, e.g. 1-3;4-6;8 (shares the field above)", "pages_label": "Page range (leave blank for all):", "pages_ph": "e.g. 1-3,5", "merge_range_err": "Invalid page range for \"{name}\": {msg}", "sort_name": "Sort by filename", "sort_size": "Sort by size", "i2p_size_label": "Page size:", "i2p_size_orig": "Original image size (stitch directly)", "i2p_size_a4p": "A4 portrait (image centered, blank margins)", "i2p_size_a4l": "A4 landscape (image centered, blank margins)", "merging": "Merging…", "merge_done": "Done: {pages} pages total, {size} after merging, download of merged.pdf started", "merge_err": "Error: {msg} (encrypted PDFs cannot be merged)", "unreadable": "Couldn't read this file: {msg}", "page_count": "Total {total} pages", "err_range": "Page number {i} is out of range ({total} pages total)", "err_badpart": "Couldn't understand this part: {part}", "err_norange": "Enter the page range to extract first", "extracting": "Extracting…", "extract_done": "Done: extracted {count} pages, download started", "splitting_each": "Downloading one by one: page {i} / {total}…", "split_done": "Done: {total} files split. If only some downloaded, your browser blocked multiple file downloads; allow multiple downloads for this site in the address bar.", "error_prefix": "Error: {msg}", "processing_page": "Processing page {i} / {total}…", "comp_done": "Done: {from} → {to}, {pct}% smaller, download started", "comp_bigger": "Done, but the new file ({to}) is not smaller than the original ({from}) — this is likely a text-only PDF with little to compress. The file has been downloaded anyway; use it if you want.", "rot_unreadable": "Unable to read this PDF: {msg}", "unknown_error": "Unknown error", "rot_done": "Rotated {angle}°, {pages} pages total; file downloaded.", "rot_err": "Rotation failed: {msg}", "i2p_done": "Done: {count} images combined into one PDF ({size}), download started", "exporting_page": "Exporting page {i} / {total}…", "p2i_done": "Done: exported {total} PNG pages. If only some downloaded, your browser blocked multiple file downloads; allow multiple downloads for this site in the address bar."} };
+const I18N = { zh: {"title": "离线 PDF 工具箱", "sub": "合并、拆分、压缩、旋转、图片转 PDF、PDF 转图片，全部在你这台设备上完成，文件不上传任何服务器。<br>程序库已打包在 vendor/ 里，断网也能打开使用。", "tab_merge": "合并", "tab_split": "拆分", "tab_compress": "压缩", "tab_rotate": "旋转", "tab_img2pdf": "图片转 PDF", "tab_pdf2img": "PDF 转图片", "merge_drop": "点击选择多个 PDF（可多次添加）<br>用 ↑ ↓ 调整合并顺序", "merge_go": "合并并下载", "split_drop": "点击选择一个 PDF", "split_range_mode": "按范围提取成一个文件", "split_range_ph": "例如 1-3,5,8-10", "split_each_mode": "每一页拆成单独文件（逐个下载）", "split_go": "拆分并下载", "comp_drop": "点击选择一个 PDF", "comp_level_label": "清晰度 / 体积：", "comp_110": "最小体积（110 DPI，适合纯扫描件）", "comp_150": "均衡（150 DPI，推荐）", "comp_200": "更清晰（200 DPI，体积较大）", "comp_note": "压缩原理是把每页重画成图片再组装，扫描件能小很多；代价是文字会变成图片、不能再选中复制。纯文字 PDF 本来就不大，压完可能反而变大，试完会如实告诉你结果。", "comp_go": "压缩并下载", "rot_drop": "点击选择一个 PDF", "rot_90": "顺时针 90°", "rot_go": "旋转并下载", "i2p_drop": "点击选择多张图片（JPG / PNG，可多次添加）<br>用 ↑ ↓ 调整页面顺序", "i2p_go": "生成 PDF 并下载", "p2i_drop": "点击选择一个 PDF", "p2i_level_label": "清晰度：", "p2i_1": "普通（1 倍）", "p2i_2": "清晰（2 倍）", "p2i_3": "超清（3 倍）", "p2i_go": "逐页下载 PNG", "footer": "所有处理都在本地完成，没有服务器接收你的文件", "drag_hint": "可拖动排序；也可先点选一张，再点目标位置，直接移过去", "tab_batch": "批量处理", "batch_drop": "点击选择一个或多个 PDF，统一批量处理<br>也可以拖拽到这里", "batch_op_label": "处理方式：", "op_rotate": "批量旋转", "op_compress": "批量压缩", "op_gray": "转灰度（打印省墨）", "op_a4": "页面统一为 A4", "batch_angle_label": "旋转角度：", "batch_dpi_label": "清晰度（DPI）：", "batch_a4_label": "A4 方向：", "a4_portrait": "A4 竖版", "a4_landscape": "A4 横版", "a4_auto": "按每页方向自动", "batch_clear": "清空列表", "batch_go": "开始批量处理", "batch_doing": "正在处理第 {i} / {total} 个：{name}", "batch_done": "全部完成：共成功处理 {total} 个文件", "batch_empty": "请先添加 PDF 文件", "file_info": "{name} · {size} · 共 {total} 页", "tab_wm": "水印", "wm_drop": "点击选择一个 PDF，给它加水印和页码<br>也可以拖拽到这里", "wm_text_label": "水印文字：", "wm_text_ph": "例如：内部资料", "wm_op_label": "不透明度：", "wm_mode_label": "水印位置：", "wm_mode_diag": "居中斜排", "wm_mode_center": "正中", "wm_mode_br": "右下角", "wm_size_label": "字号：", "size_s": "小", "size_m": "中", "size_l": "大", "wm_nums": "添加页码", "wm_numpos_label": "页码位置：", "pos_bc": "底部居中", "pos_br": "右下角", "wm_numstyle_label": "页码样式：", "ns_plain": "纯数字（1、2、3）", "ns_frac": "分数式（1 / 5）", "ns_page": "英文式（Page 1 of 5）", "wm_go": "添加并下载", "wm_done": "完成：共 {total} 页，已开始下载", "wm_err_empty": "请先填写水印文字，或勾选「添加页码」", "org_drop": "点击选择一个 PDF，在下方整理它的页面顺序<br>也可以拖拽到这里", "tab_organize": "页面整理", "org_go": "按当前顺序生成 PDF 并下载", "org_reverse": "一键倒序", "org_reset": "重置", "org_page": "第 {n} 页", "org_done": "完成：共 {total} 页，已开始下载", "org_rot_badge": "将旋转 {deg}°", "org_info": "{name} · 共 {total} 页（点页面上的按钮删除、排序、旋转）", "org_rendering": "正在生成缩略图…", "merge_pages_ph": "页码（留空=全部，如 1-3,5）", "split_multi_mode": "多个范围，每个范围一个文件", "split_multi_hint": "范围之间用 ; 隔开，例如 1-3;4-6;8（和上面的输入框共用）", "pages_label": "页码范围（留空 = 全部）：", "pages_ph": "例如 1-3,5", "merge_range_err": "「{name}」的页码范围有误：{msg}", "sort_name": "按文件名排序", "sort_size": "按大小排序", "i2p_size_label": "页面尺寸：", "i2p_size_orig": "图片原始尺寸（直接拼接）", "i2p_size_a4p": "A4 竖版（图片居中，空白留边）", "i2p_size_a4l": "A4 横版（图片居中，空白留边）", "merging": "合并中…", "merge_done": "完成：共 {pages} 页，合并后 {size}，已开始下载 merged.pdf", "merge_err": "出错了：{msg}（加密过的 PDF 不能合并）", "unreadable": "读不了这个文件：{msg}", "page_count": "共 {total} 页", "err_range": "页码 {i} 超出范围（共 {total} 页）", "err_badpart": "看不懂这段：{part}", "err_norange": "先填要提取的页码范围", "extracting": "提取中…", "extract_done": "完成：提取了 {count} 页，已开始下载", "splitting_each": "正在逐个下载：第 {i} / {total} 页…", "split_done": "完成：共拆出 {total} 个文件。如果只下来一部分，是浏览器拦了多文件下载，在地址栏允许本站多下载即可。", "error_prefix": "出错了：{msg}", "processing_page": "正在处理第 {i} / {total} 页…", "comp_done": "完成：{from} → {to}，小了 {pct}%，已开始下载", "comp_bigger": "处理完了，但新文件（{to}）没有比原文件（{from}）更小——这份多半是纯文字 PDF，本来就没多少可压的。文件还是下载给你了，用不用随你。", "rot_unreadable": "无法读取该 PDF：{msg}", "unknown_error": "未知错误", "rot_done": "已旋转 {angle}°，共 {pages} 页，文件已下载。", "rot_err": "旋转失败：{msg}", "i2p_done": "完成：{count} 张图片合成一个 PDF（{size}），已开始下载", "exporting_page": "正在导出第 {i} / {total} 页…", "p2i_done": "完成：共导出 {total} 页 PNG。如果只下来一部分，是浏览器拦了多文件下载，在地址栏允许本站多下载即可。"}, en: {"title": "Offline PDF Toolbox", "sub": "Merge, split, compress, rotate, image to PDF, and PDF to images—all done on your device, with no files uploaded to any server.<br>The libraries are bundled locally, so it also works offline.", "tab_merge": "Merge", "tab_split": "Split", "tab_compress": "Compress", "tab_rotate": "Rotate", "tab_img2pdf": "Image to PDF", "tab_pdf2img": "PDF to Images", "merge_drop": "Click to select multiple PDFs (you can add more later)<br>Use ↑ ↓ to adjust merge order", "merge_go": "Merge and Download", "split_drop": "Click to select a PDF", "split_range_mode": "Extract a range into one file", "split_range_ph": "e.g. 1-3,5,8-10", "split_each_mode": "Split every page into separate files (download one by one)", "split_go": "Split and Download", "comp_drop": "Click to select a PDF", "comp_level_label": "Clarity / size:", "comp_110": "Smallest size (110 DPI, best for pure scans)", "comp_150": "Balanced (150 DPI, recommended)", "comp_200": "Sharper (200 DPI, larger size)", "comp_note": "Compression works by rendering each page as an image and reassembling it, so scanned files can become much smaller; the trade-off is that text becomes an image and can no longer be selected or copied. Pure text PDFs are already small, so compression may make them larger—we’ll tell you the actual result honestly.", "comp_go": "Compress and Download", "rot_drop": "Click to select a PDF", "rot_90": "90° clockwise", "rot_go": "Rotate and Download", "i2p_drop": "Click to select multiple images (JPG / PNG, you can add more later)<br>Use ↑ ↓ to adjust page order", "i2p_go": "Generate PDF and Download", "p2i_drop": "Click to select a PDF", "p2i_level_label": "Clarity:", "p2i_1": "Normal (1x)", "p2i_2": "High (2x)", "p2i_3": "Ultra HD (3x)", "p2i_go": "Download each page as PNG", "footer": "All processing happens locally; no server receives your files.", "drag_hint": "You can drag to reorder; alternatively, select a page first, then tap the target position to move it there directly.", "tab_batch": "Batch Processing", "batch_drop": "Click to choose one or more PDFs for batch processing<br>or drag them here", "batch_op_label": "Processing method:", "op_rotate": "Batch rotate", "op_compress": "Batch compress", "op_gray": "Convert to grayscale (saves ink when printing)", "op_a4": "Make all pages A4", "batch_angle_label": "Rotation angle:", "batch_dpi_label": "Resolution (DPI):", "batch_a4_label": "A4 orientation:", "a4_portrait": "A4 portrait", "a4_landscape": "A4 landscape", "a4_auto": "Auto per page orientation", "batch_clear": "Clear list", "batch_go": "Start batch processing", "batch_doing": "Processing {i} of {total}: {name}", "batch_done": "All done: successfully processed {total} files", "batch_empty": "Please add PDF files first", "file_info": "{name} · {size} · {total} pages total", "tab_wm": "Watermark", "wm_drop": "Click to select a PDF, add a watermark and page numbers<br>or drag and drop here", "wm_text_label": "Watermark text:", "wm_text_ph": "For example: internal materials", "wm_op_label": "Opacity:", "wm_mode_label": "Watermark position:", "wm_mode_diag": "Centered diagonal", "wm_mode_center": "Center", "wm_mode_br": "Bottom right", "wm_size_label": "Font size:", "size_s": "Small", "size_m": "Medium", "size_l": "Large", "wm_nums": "Add page numbers", "wm_numpos_label": "Page number position:", "pos_bc": "Bottom center", "pos_br": "Bottom right", "wm_numstyle_label": "Page number style:", "ns_plain": "Plain numbers (1, 2, 3)", "ns_frac": "Fractional (1 / 5)", "ns_page": "English style (Page 1 of 5)", "wm_go": "Add and download", "wm_done": "Done: total {total} pages, download started", "wm_err_empty": "Please fill in the watermark text first, or check \"Add page numbers\"", "org_drop": "Click to select a PDF, then arrange its page order below<br>or drag and drop it here", "tab_organize": "Organize Pages", "org_go": "Generate and download PDF in the current order", "org_reverse": "Reverse order in one click", "org_reset": "Reset", "org_page": "Page {n}", "org_done": "Done: {total} pages total, download started", "org_rot_badge": "Rotate {deg}°", "org_info": "{name} · {total} pages total (use the buttons on pages to delete, reorder, or rotate)", "org_rendering": "Generating thumbnails…", "merge_pages_ph": "Page numbers (leave blank for all, e.g. 1-3,5)", "split_multi_mode": "Multiple ranges, one file per range", "split_multi_hint": "Separate ranges with ;, e.g. 1-3;4-6;8 (shares the field above)", "pages_label": "Page range (leave blank for all):", "pages_ph": "e.g. 1-3,5", "merge_range_err": "Invalid page range for \"{name}\": {msg}", "sort_name": "Sort by filename", "sort_size": "Sort by size", "i2p_size_label": "Page size:", "i2p_size_orig": "Original image size (stitch directly)", "i2p_size_a4p": "A4 portrait (image centered, blank margins)", "i2p_size_a4l": "A4 landscape (image centered, blank margins)", "merging": "Merging…", "merge_done": "Done: {pages} pages total, {size} after merging, download of merged.pdf started", "merge_err": "Error: {msg} (encrypted PDFs cannot be merged)", "unreadable": "Couldn't read this file: {msg}", "page_count": "Total {total} pages", "err_range": "Page number {i} is out of range ({total} pages total)", "err_badpart": "Couldn't understand this part: {part}", "err_norange": "Enter the page range to extract first", "extracting": "Extracting…", "extract_done": "Done: extracted {count} pages, download started", "splitting_each": "Downloading one by one: page {i} / {total}…", "split_done": "Done: {total} files split. If only some downloaded, your browser blocked multiple file downloads; allow multiple downloads for this site in the address bar.", "error_prefix": "Error: {msg}", "processing_page": "Processing page {i} / {total}…", "comp_done": "Done: {from} → {to}, {pct}% smaller, download started", "comp_bigger": "Done, but the new file ({to}) is not smaller than the original ({from}) — this is likely a text-only PDF with little to compress. The file has been downloaded anyway; use it if you want.", "rot_unreadable": "Unable to read this PDF: {msg}", "unknown_error": "Unknown error", "rot_done": "Rotated {angle}°, {pages} pages total; file downloaded.", "rot_err": "Rotation failed: {msg}", "i2p_done": "Done: {count} images combined into one PDF ({size}), download started", "exporting_page": "Exporting page {i} / {total}…", "p2i_done": "Done: exported {total} PNG pages. If only some downloaded, your browser blocked multiple file downloads; allow multiple downloads for this site in the address bar."} };
 let LANG = 'zh';
 try { LANG = localStorage.getItem('lpt-lang') || 'zh'; } catch(e) {}
 if (!I18N[LANG]) LANG = 'zh';
@@ -286,39 +293,120 @@ function T(key, params){ let s = (I18N[LANG] && I18N[LANG][key]) || I18N.zh[key]
   const orgLog = logger('orgLog');
   const orgGrid = document.getElementById('orgGrid');
   let orgState = null;
+    let orgSel = -1; let orgObserver = null;
+  function orgBadges() {
+    const cards = orgGrid.children;
+    for (let i = 0; i < cards.length; i++) {
+      const badge = cards[i].querySelector('.posbadge');
+      if (badge) badge.textContent = String(i + 1);
+    }
+  }
+  function orgHighlight() {
+    const cards = orgGrid.children;
+    for (let i = 0; i < cards.length; i++) {
+      cards[i].style.outline = (i === orgSel) ? '2px solid #2f6fed' : '';
+    }
+  }
+  function orgTap(idx) {
+    if (orgSel === -1) {
+      orgSel = idx;
+      orgHighlight();
+    } else if (orgSel === idx) {
+      orgSel = -1;
+      orgHighlight();
+    } else {
+      const [el] = orgState.items.splice(orgSel, 1);
+      orgState.items.splice(idx, 0, el);
+      orgSel = -1;
+      orgRender();
+    }
+  }
   async function orgRender() {
     orgGrid.innerHTML = '';
     if (!orgState) return;
+    if (orgObserver) orgObserver.disconnect();
+    orgObserver = new IntersectionObserver((entries) => {
+      for (const en of entries) {
+        if (en.isIntersecting) {
+          const job = en.target._thumbJob;
+          if (job) {
+            en.target._thumbJob = null;
+            orgObserver.unobserve(en.target);
+            job();
+          }
+        }
+      }
+    }, { rootMargin: '300px' });
     for (let pos = 0; pos < orgState.items.length; pos++) {
       const it = orgState.items[pos];
       const card = document.createElement('div');
-      card.style.cssText = 'border:1px solid #e3e6ee;border-radius:8px;padding:6px;background:#fff;text-align:center;';
+      card.style.cssText = 'position:relative;border:1px solid #e3e6ee;border-radius:8px;padding:6px;background:#fff;text-align:center;';
+      const badge = document.createElement('span');
+      badge.className = 'posbadge';
+      badge.style.cssText = 'position:absolute;top:4px;left:4px;background:#2f6fed;color:#fff;border-radius:50%;width:20px;height:20px;line-height:20px;font-size:12px;text-align:center;';
+      badge.textContent = pos + 1;
+      card.appendChild(badge);
       const cv = document.createElement('canvas');
       cv.style.cssText = 'max-width:100%;height:auto;border:1px solid #eef0f4;';
       card.appendChild(cv);
-      const lab = document.createElement('div');
-      lab.style.cssText = 'font-size:12px;color:#5b6472;margin:4px 0;';
-      lab.textContent = T('org_page', { n: it.src + 1 }) + (it.add ? ' · ' + T('org_rot_badge', { deg: it.add }) : '');
-      card.appendChild(lab);
+      const label = document.createElement('div');
+      label.style.cssText = 'font-size:12px;color:#5b6472;margin:4px 0;';
+      label.textContent = T('org_page', { n: it.src + 1 }) + (it.add ? ' · ' + T('org_rot_badge', { deg: it.add }) : '');
+      card.appendChild(label);
       const row = document.createElement('div');
       row.style.cssText = 'display:flex;gap:4px;justify-content:center;';
-      const mk = (txt, fn, dis) => { const b = document.createElement('button'); b.className = 'mini'; b.textContent = txt; b.disabled = !!dis; b.onclick = fn; return b; };
-      row.append(
-        mk('\u2190', async () => { const t = orgState.items[pos - 1]; orgState.items[pos - 1] = orgState.items[pos]; orgState.items[pos] = t; await orgRender(); }, pos === 0),
-        mk('\u2192', async () => { const t = orgState.items[pos + 1]; orgState.items[pos + 1] = orgState.items[pos]; orgState.items[pos] = t; await orgRender(); }, pos === orgState.items.length - 1),
-        mk('\u21bb', async () => { it.add = (it.add + 90) % 360; await orgRender(); }),
-        mk('\u2715', async () => { orgState.items.splice(pos, 1); document.getElementById('orgGo').disabled = orgState.items.length === 0; await orgRender(); })
-      );
+      function mk(txt, fn, dis) {
+        const b = document.createElement('button');
+        b.className = 'mini';
+        b.textContent = txt;
+        b.disabled = !!dis;
+        b.onclick = fn;
+        return b;
+      }
+      row.appendChild(mk('←', () => {
+        if (pos > 0) {
+          const [el] = orgState.items.splice(pos, 1);
+          orgState.items.splice(pos - 1, 0, el);
+          orgSel = -1;
+          orgRender();
+        }
+      }, pos === 0));
+      row.appendChild(mk('→', () => {
+        if (pos < orgState.items.length - 1) {
+          const [el] = orgState.items.splice(pos, 1);
+          orgState.items.splice(pos + 1, 0, el);
+          orgSel = -1;
+          orgRender();
+        }
+      }, pos === orgState.items.length - 1));
+      row.appendChild(mk('↻', () => { it.add = (it.add + 90) % 360; orgRender(); }));
+      row.appendChild(mk('✕', () => { orgState.items.splice(pos, 1); document.getElementById('orgGo').disabled = orgState.items.length === 0; orgSel = -1; orgRender(); }));
       card.appendChild(row);
       orgGrid.appendChild(card);
-      const page = await orgState.pdf.getPage(it.src + 1);
-      const vp0 = page.getViewport({ scale: 1 });
-      const vp = page.getViewport({ scale: 140 / vp0.width });
-      cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
-      const cx = cv.getContext('2d');
-      cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
-      await page.render({ canvasContext: cx, viewport: vp }).promise;
+      cv._thumbJob = async () => {
+        const page = await orgState.pdf.getPage(it.src + 1);
+        const vp0 = page.getViewport({ scale: 1 });
+        const vp = page.getViewport({ scale: 140 / vp0.width });
+        cv.width = Math.floor(vp.width);
+        cv.height = Math.floor(vp.height);
+        const cx = cv.getContext('2d');
+        cx.fillStyle = '#fff';
+        cx.fillRect(0, 0, cv.width, cv.height);
+        await page.render({ canvasContext: cx, viewport: vp }).promise;
+      };
+      orgObserver.observe(cv);
     }
+    orgHighlight();
+    enableSort(orgGrid, {
+      onMove: (a, b) => {
+        const [el] = orgState.items.splice(a, 1);
+        orgState.items.splice(b, 0, el);
+        orgSel = -1;
+        orgBadges();
+        orgHighlight();
+      },
+      onTap: orgTap
+    });
   }
   async function orgLoad(file) {
     try {
@@ -495,31 +583,111 @@ document.querySelectorAll(".tab").forEach(t=>{
 let mergeItems = [];
 const mLog = logger("mergeLog");
 const mergeList = document.getElementById("mergeList");
-function renderMerge(){
-  mergeList.innerHTML = "";
-  mergeItems.forEach((it,i)=>{
-    const d = document.createElement("div"); d.className="frow";
-    d.innerHTML = `<span class="nm">${it.file.name}</span><span class="sz">${fmt(it.file.size)}</span>`;
-    const up=document.createElement("button"); up.className="mini"; up.textContent="↑";
-    up.onclick=()=>{ if(i>0){ [mergeItems[i-1],mergeItems[i]]=[mergeItems[i],mergeItems[i-1]]; renderMerge(); } };
-    const dn=document.createElement("button"); dn.className="mini"; dn.textContent="↓";
-    dn.onclick=()=>{ if(i<mergeItems.length-1){ [mergeItems[i+1],mergeItems[i]]=[mergeItems[i],mergeItems[i+1]]; renderMerge(); } };
-    const rm=document.createElement("button"); rm.className="mini"; rm.textContent="删";
-    rm.onclick=()=>{ mergeItems.splice(i,1); renderMerge(); };
-    const rg = document.createElement("input");
-    rg.type = "text"; rg.placeholder = T('merge_pages_ph'); rg.value = it.range || "";
-    rg.style.cssText = "flex:1 1 100%;margin-top:2px;padding:6px 8px;border:1px solid #dde1e8;border-radius:6px;font-size:12px;";
-    rg.onchange = ()=>{ it.range = rg.value; };
-    d.append(up,dn,rm,rg); mergeList.appendChild(d);
-  });
-  document.getElementById("mergeGo").disabled = mergeItems.length < 2;
-}
-document.getElementById("mergeDrop").onclick = ()=>document.getElementById("mergeFiles").click();
-document.getElementById("mergeFiles").onchange = e=>{
-  for(const f of e.target.files) mergeItems.push({file:f});
-  e.target.value=""; renderMerge();
-};
-document.getElementById("mergeGo").onclick = async ()=>{
+  let mergeSel = -1;
+  
+  function mergeHighlight() {
+    for (let i = 0; i < mergeList.children.length; i++) {
+      const row = mergeList.children[i];
+      row.style.background = (i === mergeSel) ? '#eef3fe' : '';
+    }
+  }
+  
+  function mergeTap(idx) {
+    if (mergeSel === -1) {
+      mergeSel = idx;
+      mergeHighlight();
+    } else if (mergeSel === idx) {
+      mergeSel = -1;
+      mergeHighlight();
+    } else {
+      const [el] = mergeItems.splice(mergeSel, 1);
+      mergeItems.splice(idx, 0, el);
+      mergeSel = -1;
+      renderMerge();
+    }
+  }
+  
+  function renderMerge() {
+    mergeList.innerHTML = '';
+    mergeItems.forEach((it, i) => {
+      const row = document.createElement('div');
+      row.className = 'frow';
+  
+      const nm = document.createElement('span');
+      nm.className = 'nm';
+      nm.textContent = it.file.name;
+      row.appendChild(nm);
+  
+      const sz = document.createElement('span');
+      sz.className = 'sz';
+      sz.textContent = fmt(it.file.size);
+      row.appendChild(sz);
+  
+      const up = document.createElement('button');
+      up.className = 'mini';
+      up.textContent = '↑';
+      up.onclick = () => {
+        if (i > 0) {
+          const [el] = mergeItems.splice(i, 1);
+          mergeItems.splice(i - 1, 0, el);
+          mergeSel = -1;
+          renderMerge();
+        }
+      };
+  
+      const down = document.createElement('button');
+      down.className = 'mini';
+      down.textContent = '↓';
+      down.onclick = () => {
+        if (i < mergeItems.length - 1) {
+          const [el] = mergeItems.splice(i, 1);
+          mergeItems.splice(i + 1, 0, el);
+          mergeSel = -1;
+          renderMerge();
+        }
+      };
+  
+      const rm = document.createElement('button');
+      rm.className = 'mini';
+      rm.textContent = '✕';
+      rm.onclick = () => {
+        mergeItems.splice(i, 1);
+        mergeSel = -1;
+        renderMerge();
+      };
+  
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.placeholder = T('merge_pages_ph');
+      inp.value = it.range || '';
+      inp.style.cssText = 'flex:1 1 100%;margin-top:2px;padding:6px 8px;border:1px solid #dde1e8;border-radius:6px;font-size:12px;';
+      inp.onchange = () => {
+        it.range = inp.value;
+      };
+  
+      row.appendChild(up);
+      row.appendChild(down);
+      row.appendChild(rm);
+      row.appendChild(inp);
+  
+      mergeList.appendChild(row);
+    });
+  
+    mergeHighlight();
+    enableSort(mergeList, {
+      onMove: (a, b) => {
+        const [el] = mergeItems.splice(a, 1);
+        mergeItems.splice(b, 0, el);
+        mergeSel = -1;
+        mergeHighlight();
+      },
+      onTap: mergeTap
+    });
+    document.getElementById("mergeGo").disabled = mergeItems.length < 2;
+  }
+  
+  document.getElementById('mergeReverse').onclick = () => { mergeItems.reverse(); mergeSel = -1; renderMerge(); };
+  document.getElementById("mergeGo").onclick = async ()=>{
   const btn = document.getElementById("mergeGo"); btn.disabled = true; mLog.say(T('merging'));
   try{
     const out = await PDFDocument.create();
@@ -716,64 +884,167 @@ rotGo.addEventListener('click', async () => {
   }
 });
 
-/* ---------- 图片转 PDF（代码由 OpenRouter 免费模型生成，Yuzu 已验收） ---------- */
-(() => {
-  const lg = logger('i2pLog');
-  const imgs = [];
-  const drop = document.getElementById('i2pDrop');
-  const input = document.getElementById('i2pFiles');
-  const list = document.getElementById('i2pList');
-  const go = document.getElementById('i2pGo');
-  drop.onclick = () => input.click();
-  input.onchange = e => {
-    imgs.push(...e.target.files);
+/* ---------- 图片转 PDF（v1.7：缩略图卡片 + 拖动/点选排序 + 单张旋转；代码由 OpenRouter 免费模型生成，Yuzu 审查修正） ---------- */
+(function () {
+  const i2pDrop = document.getElementById('i2pDrop');
+  const i2pFiles = document.getElementById('i2pFiles');
+  const i2pList = document.getElementById('i2pList');
+  const i2pGo = document.getElementById('i2pGo');
+  const i2pLog = logger('i2pLog');
+  const i2pSortName = document.getElementById('i2pSortName');
+  const i2pSortSize = document.getElementById('i2pSortSize');
+  const i2pReverse = document.getElementById('i2pReverse');
+  const i2pSize = document.getElementById('i2pSize');
+
+  let items = [];
+  let sel = -1;
+
+  // Drop wiring
+  i2pDrop.addEventListener('click', () => i2pFiles.click());
+  i2pFiles.addEventListener('change', e => {
+    addFiles(e.target.files);
     e.target.value = '';
+  });
+  i2pDrop.addEventListener('dragover', e => e.preventDefault());
+  i2pDrop.addEventListener('drop', e => {
+    e.preventDefault();
+    addFiles(e.dataTransfer.files);
+  });
+
+  function addFiles(fl) {
+    for (const f of fl) {
+      if (f.type === 'image/png' || f.type === 'image/jpeg') {
+        items.push({ file: f, url: URL.createObjectURL(f), rot: 0 });
+      }
+    }
     render();
-  };
-  function render() {
-    list.innerHTML = '';
-    imgs.forEach((f, i) => {
-      const row = document.createElement('div');
-      row.className = 'frow';
-      const nm = document.createElement('span');
-      nm.className = 'nm';
-      nm.textContent = f.name;
-      const sz = document.createElement('span');
-      sz.className = 'sz';
-      sz.textContent = fmt(f.size);
-      const up = document.createElement('button');
-      up.className = 'mini';
-      up.textContent = '↑';
-      up.onclick = () => { if (i > 0) { [imgs[i - 1], imgs[i]] = [imgs[i], imgs[i - 1]]; render(); } };
-      const down = document.createElement('button');
-      down.className = 'mini';
-      down.textContent = '↓';
-      down.onclick = () => { if (i < imgs.length - 1) { [imgs[i + 1], imgs[i]] = [imgs[i], imgs[i + 1]]; render(); } };
-      const del = document.createElement('button');
-      del.className = 'mini';
-      del.textContent = '删';
-      del.onclick = () => { imgs.splice(i, 1); render(); };
-      row.append(nm, sz, up, down, del);
-      list.append(row);
-    });
-    go.disabled = imgs.length < 1;
   }
-  document.getElementById('i2pSortName').onclick = () => { imgs.sort((a, b) => a.name.localeCompare(b.name)); render(); };
-  document.getElementById('i2pSortSize').onclick = () => { imgs.sort((a, b) => a.size - b.size); render(); };
-  go.onclick = async () => {
-    go.disabled = true;
+
+  function render() {
+    i2pList.innerHTML = '';
+    items.forEach((item, pos) => {
+      const card = document.createElement('div');
+      card.style.cssText = 'position:relative;border:1px solid #e3e6ee;border-radius:8px;padding:6px;background:#fff;text-align:center;outline:1px solid #e3e6ee';
+      if (pos === sel) card.style.outline = '2px solid #2f6fed';
+
+      const badge = document.createElement('span');
+      badge.className = 'posbadge';
+      badge.style.cssText = 'position:absolute;top:4px;left:4px;background:#2f6fed;color:#fff;border-radius:50%;width:20px;height:20px;line-height:20px;font-size:12px;text-align:center;';
+      badge.textContent = (pos + 1).toString();
+      card.appendChild(badge);
+
+      const img = document.createElement('img');
+      img.src = item.url;
+      img.style.cssText = 'max-width:100%;height:90px;object-fit:contain;';
+      if (item.rot) img.style.transform = 'rotate(' + item.rot + 'deg)';
+      card.appendChild(img);
+
+      const nameDiv = document.createElement('div');
+      nameDiv.style.cssText = 'font-size:12px;color:#5b6472;word-break:break-all;';
+      nameDiv.textContent = item.file.name + (item.rot ? ' · ' + T('org_rot_badge', { deg: item.rot }) : '');
+      card.appendChild(nameDiv);
+
+      const sizeDiv = document.createElement('div');
+      sizeDiv.style.cssText = 'font-size:12px;color:#98a0ae;';
+      sizeDiv.textContent = fmt(item.file.size);
+      card.appendChild(sizeDiv);
+
+      const btnRow = document.createElement('div');
+      btnRow.style.cssText = 'display:flex;gap:4px;justify-content:center;margin-top:4px;';
+      function mk(txt, fn) {
+        const b = document.createElement('button');
+        b.className = 'mini';
+        b.textContent = txt;
+        b.onclick = fn;
+        return b;
+      }
+      btnRow.appendChild(mk('↻', () => {
+        item.rot = (item.rot + 90) % 360;
+        render();
+      }));
+      btnRow.appendChild(mk('✕', () => {
+        URL.revokeObjectURL(item.url);
+        items.splice(pos, 1);
+        sel = -1;
+        render();
+      }));
+      card.appendChild(btnRow);
+
+      i2pList.appendChild(card);
+    });
+
+    i2pGo.disabled = items.length === 0;
+    enableSort(i2pList, {
+      onMove: (a, b) => {
+        const [el] = items.splice(a, 1);
+        items.splice(b, 0, el);
+        sel = -1;
+        badges();
+        highlight();
+      },
+      onTap: tap
+    });
+  }
+
+  function badges() {
+    const badges = i2pList.querySelectorAll('.posbadge');
+    badges.forEach((b, i) => b.textContent = (i + 1).toString());
+  }
+
+  function highlight() {
+    for (let i = 0; i < i2pList.children.length; i++) {
+      i2pList.children[i].style.outline = (i === sel) ? '2px solid #2f6fed' : '1px solid #e3e6ee';
+    }
+  }
+
+  function tap(idx) {
+    if (sel === -1) {
+      sel = idx;
+      highlight();
+    } else if (sel === idx) {
+      sel = -1;
+      highlight();
+    } else {
+      const [el] = items.splice(sel, 1);
+      items.splice(idx, 0, el);
+      sel = -1;
+      render();
+    }
+  }
+
+  i2pSortName.addEventListener('click', () => {
+    items.sort((a, b) => a.file.name.localeCompare(b.file.name));
+    sel = -1;
+    render();
+  });
+
+  i2pSortSize.addEventListener('click', () => {
+    items.sort((a, b) => a.file.size - b.file.size);
+    sel = -1;
+    render();
+  });
+
+  i2pReverse.addEventListener('click', () => {
+    items.reverse();
+    sel = -1;
+    render();
+  });
+
+  i2pGo.addEventListener('click', async () => {
+    i2pGo.disabled = true;
     try {
-      const out = await PDFDocument.create();
-      const sizeMode = document.getElementById('i2pSize').value;
-      for (const f of imgs) {
-        const buf = await f.arrayBuffer();
-        const img = f.type === 'image/jpeg' ? await out.embedJpg(buf) : await out.embedPng(buf);
-        if (sizeMode === 'orig') {
+      const out = await PDFLib.PDFDocument.create();
+      const mode = i2pSize.value;
+      for (const it of items) {
+        const { buffer, isJpeg } = await imgExportBytes(it.file, it.rot);
+        const img = isJpeg ? await out.embedJpg(buffer) : await out.embedPng(buffer);
+        if (mode === 'orig') {
           const s = Math.min(1, 1000 / Math.max(img.width, img.height));
           const page = out.addPage([img.width * s, img.height * s]);
           page.drawImage(img, { x: 0, y: 0, width: img.width * s, height: img.height * s });
         } else {
-          const pw = sizeMode === 'a4p' ? 595 : 842, ph = sizeMode === 'a4p' ? 842 : 595;
+          const pw = mode === 'a4p' ? 595 : 842;
+          const ph = mode === 'a4p' ? 842 : 595;
           const page = out.addPage([pw, ph]);
           page.drawRectangle({ x: 0, y: 0, width: pw, height: ph, color: PDFLib.rgb(1, 1, 1) });
           const r = fitRect(img.width, img.height, pw, ph);
@@ -782,13 +1053,13 @@ rotGo.addEventListener('click', async () => {
       }
       const bytes = await out.save();
       download(bytes, 'images.pdf');
-      lg.say(T('i2p_done', {count: imgs.length, size: fmt(bytes.length)}));
+      i2pLog.say(T('i2p_done', { count: items.length, size: fmt(bytes.length) }));
     } catch (e) {
-      lg.say(T('error_prefix', {msg: e.message}), true);
+      i2pLog.say(T('error_prefix', { msg: e.message }), true);
+    } finally {
+      i2pGo.disabled = false;
     }
-    go.disabled = imgs.length < 1;
-  };
-  render();
+  });
 })();
 
 /* ---------- PDF 转图片（代码由 OpenRouter 免费模型生成，Yuzu 已验收） ---------- */
