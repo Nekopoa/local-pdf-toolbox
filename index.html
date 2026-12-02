@@ -284,11 +284,6 @@
       </select>
       <input type="range" id="i2pQRange" min="50" max="95" value="80" disabled style="width:110px;vertical-align:middle;">
       <span id="i2pQVal">80%</span>
-      <span data-i18n="i2p_dir_label">阅读方向：</span>
-      <select id="i2pDir">
-        <option value="ltr" data-i18n="dir_ltr">左 → 右</option>
-        <option value="rtl" data-i18n="dir_rtl">右 → 左（日漫）</option>
-      </select>
     </div>
     <button class="go" id="i2pGo" disabled data-i18n="i2p_go">生成 PDF 并下载</button>
     <div class="log" id="i2pLog"></div>
@@ -1088,7 +1083,6 @@ rotGo.addEventListener('click', async () => {
   const i2pQuality = document.getElementById('i2pQuality');
   const i2pQRange = document.getElementById('i2pQRange');
   const i2pQVal = document.getElementById('i2pQVal');
-  const i2pDir = document.getElementById('i2pDir');
   const i2pCustomRow = document.getElementById('i2pCustomRow');
   const i2pCW = document.getElementById('i2pCW');
   const i2pCH = document.getElementById('i2pCH');
@@ -1175,10 +1169,6 @@ rotGo.addEventListener('click', async () => {
             page.drawImage(img, { x: r.x, y: r.y, width: r.width, height: r.height });
           }
         }
-      }
-  
-      if (i2pDir.value === 'rtl') {
-        out.catalog.set(PDFLib.PDFName.of('ViewerPreferences'), out.context.obj({ Direction: PDFLib.PDFName.of('R2L') }));
       }
   
       const bytes = await out.save();
