@@ -687,6 +687,11 @@ const mergeList = document.getElementById("mergeList");
   }
   
   document.getElementById('mergeReverse').onclick = () => { mergeItems.reverse(); mergeSel = -1; renderMerge(); };
+  document.getElementById("mergeDrop").onclick = ()=>document.getElementById("mergeFiles").click();
+  document.getElementById("mergeFiles").onchange = e=>{
+    for(const f of e.target.files) mergeItems.push({file:f});
+    e.target.value=""; renderMerge();
+  };
   document.getElementById("mergeGo").onclick = async ()=>{
   const btn = document.getElementById("mergeGo"); btn.disabled = true; mLog.say(T('merging'));
   try{
