@@ -2,6 +2,8 @@
 
 **离线 PDF 工具箱：合并、拆分、压缩、旋转，全部在你的浏览器本地完成，文件不上传任何服务器。**
 
+**在线使用（GitHub Pages）：https://nekopoa.github.io/local-pdf-toolbox/**
+
 在线 PDF 网站的通病：要你把身份证、合同、简历传到陌生服务器，还限次数、加水印、收费。
 这个工具的处理逻辑全部跑在页面里的 JavaScript 中，没有后端、没有上传接口、没有统计代码。
 断网也能用——正式版会把依赖库打包进仓库，做到真正的全离线。
@@ -33,7 +35,7 @@ LICENSE             MIT
 - [x] v0.1 草稿：合并 / 拆分 / 压缩原型
 - [x] v0.2 依赖库本地打包，彻底离线（vendor/：pdf-lib 1.17.1、pdf.js 3.11.174，页面已无外部引用）；旋转函数已由 OpenRouter 免费模型生成并用测试 PDF 验证（+90°、累加到 270°、非法角度报错）
 - [x] v0.2 旋转页签接入界面（界面代码由 OpenRouter 免费模型生成，已验收）
-- [ ] v1 建 local-pdf-toolbox 仓库、推正式版、开 GitHub Pages
+- [x] v1 已上线：仓库 Nekopoa/local-pdf-toolbox，GitHub Pages https://nekopoa.github.io/local-pdf-toolbox/（2026-12-01，旋转功能已在线上页面实测通过）
 - [ ] v0.3 图片转 PDF、PDF 转图片
 - [ ] v0.4 中英双语界面
 
