@@ -14,8 +14,8 @@
   h1 { font-size: 22px; margin-bottom: 6px; }
   .sub { color: #5a6478; font-size: 13px; line-height: 1.6; margin-bottom: 18px; }
   .badge { display: inline-block; background: #e8f5e9; color: #2e7d32; font-size: 12px; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: 2px; }
-  .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
-  .tab { flex: 1; padding: 10px 0; text-align: center; background: #fff; border: 1px solid #dde1e8; border-radius: 10px; font-size: 15px; cursor: pointer; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .tab { flex: 1 1 28%; padding: 10px 0; text-align: center; background: #fff; border: 1px solid #dde1e8; border-radius: 10px; font-size: 15px; cursor: pointer; }
   .tab.on { background: #2f6fed; color: #fff; border-color: #2f6fed; font-weight: 600; }
   .panel { display: none; background: #fff; border: 1px solid #dde1e8; border-radius: 12px; padding: 18px 16px; }
   .panel.on { display: block; }
@@ -42,14 +42,16 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>离线 PDF 工具箱<span class="badge">v1.0</span></h1>
-  <p class="sub">合并、拆分、压缩、旋转全部在你这台设备上完成，文件不上传任何服务器。<br>程序库已打包在 vendor/ 里，断网也能打开使用。</p>
+  <h1>离线 PDF 工具箱<span class="badge">v1.1</span></h1>
+  <p class="sub">合并、拆分、压缩、旋转、图片转 PDF、PDF 转图片，全部在你这台设备上完成，文件不上传任何服务器。<br>程序库已打包在 vendor/ 里，断网也能打开使用。</p>
 
   <div class="tabs">
     <div class="tab on" data-p="merge">合并</div>
     <div class="tab" data-p="split">拆分</div>
     <div class="tab" data-p="compress">压缩</div>
     <div class="tab" data-p="rotate">旋转</div>
+    <div class="tab" data-p="img2pdf">图片转 PDF</div>
+    <div class="tab" data-p="pdf2img">PDF 转图片</div>
   </div>
 
   <!-- 合并 -->
@@ -109,7 +111,33 @@
     <div class="log" id="rotLog"></div>
   </section>
 
-  <footer>local-pdf-toolbox · v1.0<br>所有处理都在本地完成，没有服务器接收你的文件</footer>
+  <!-- 图片转 PDF -->
+  <section class="panel" id="p-img2pdf">
+    <div class="drop" id="i2pDrop">点击选择多张图片（JPG / PNG，可多次添加）<br>用 ↑ ↓ 调整页面顺序</div>
+    <input type="file" id="i2pFiles" accept="image/jpeg,image/png" multiple>
+    <div id="i2pList"></div>
+    <button class="go" id="i2pGo" disabled>生成 PDF 并下载</button>
+    <div class="log" id="i2pLog"></div>
+  </section>
+
+  <!-- PDF 转图片 -->
+  <section class="panel" id="p-pdf2img">
+    <div class="drop" id="p2iDrop">点击选择一个 PDF</div>
+    <input type="file" id="p2iFile" accept="application/pdf">
+    <div id="p2iInfo"></div>
+    <div class="opt">
+      清晰度：
+      <select id="p2iScale">
+        <option value="1">普通（1 倍）</option>
+        <option value="2" selected>清晰（2 倍）</option>
+        <option value="3">超清（3 倍）</option>
+      </select>
+    </div>
+    <button class="go" id="p2iGo" disabled>逐页下载 PNG</button>
+    <div class="log" id="p2iLog"></div>
+  </section>
+
+  <footer>local-pdf-toolbox · v1.1<br>所有处理都在本地完成，没有服务器接收你的文件</footer>
 </div>
 
 <script>
@@ -334,6 +362,86 @@ rotGo.addEventListener('click', async () => {
     rotGo.disabled = false;
   }
 });
+
+/* ---------- 图片转 PDF（代码由 OpenRouter 免费模型生成，Yuzu 已验收） ---------- */
+(() => {
+  const lg = logger('i2pLog');
+  const imgs = [];
+  const drop = document.getElementById('i2pDrop');
+  const input = document.getElementById('i2pFiles');
+  const list = document.getElementById('i2pList');
+  const go = document.getElementById('i2pGo');
+  drop.onclick = () => input.click();
+  input.onchange = e => {
+    imgs.push(...e.target.files);
+    e.target.value = '';
+    render();
+  };
+  function render() {
+    list.innerHTML = '';
+    imgs.forEach((f, i) => {
+      const row = document.createElement('div');
+      row.className = 'frow';
+      const nm = document.createElement('span');
+      nm.className = 'nm';
+      nm.textContent = f.name;
+      const sz = document.createElement('span');
+      sz.className = 'sz';
+      sz.textContent = fmt(f.size);
+      const up = document.createElement('button');
+      up.className = 'mini';
+      up.textContent = '↑';
+      up.onclick = () => { if (i > 0) { [imgs[i - 1], imgs[i]] = [imgs[i], imgs[i - 1]]; render(); } };
+      const down = document.createElement('button');
+      down.className = 'mini';
+      down.textContent = '↓';
+      down.onclick = () => { if (i < imgs.length - 1) { [imgs[i + 1], imgs[i]] = [imgs[i], imgs[i + 1]]; render(); } };
+      const del = document.createElement('button');
+      del.className = 'mini';
+      del.textContent = '删';
+      del.onclick = () => { imgs.splice(i, 1); render(); };
+      row.append(nm, sz, up, down, del);
+      list.append(row);
+    });
+    go.disabled = imgs.length < 1;
+  }
+  go.onclick = async () => {
+    go.disabled = true;
+    try {
+      const out = await PDFDocument.create();
+      for (const f of imgs) {
+        const buf = await f.arrayBuffer();
+        const img = f.type === 'image/jpeg' ? await out.embedJpg(buf) : await out.embedPng(buf);
+        const s = Math.min(1, 1000 / Math.max(img.width, img.height));
+        const page = out.addPage([img.width * s, img.height * s]);
+        page.drawImage(img, { x: 0, y: 0, width: img.width * s, height: img.height * s });
+      }
+      const bytes = await out.save();
+      download(bytes, 'images.pdf');
+      lg.say('完成：' + imgs.length + ' 张图片合成一个 PDF（' + fmt(bytes.length) + '），已开始下载');
+    } catch (e) {
+      lg.say('出错了：' + e.message, true);
+    }
+    go.disabled = imgs.length < 1;
+  };
+  render();
+})();
+
+/* ---------- PDF 转图片（代码由 OpenRouter 免费模型生成，Yuzu 已验收） ---------- */
+const pLog = logger('p2iLog'); let p2iData = null, p2iName = 'document';
+document.getElementById('p2iDrop').onclick = () => document.getElementById('p2iFile').click();
+document.getElementById('p2iFile').onchange = async () => {
+  const f = document.getElementById('p2iFile').files[0]; if (!f) return;
+  try {
+    p2iData = await f.arrayBuffer();
+    const doc = await PDFDocument.load(p2iData.slice(0));
+    p2iName = f.name.replace(/\.pdf$/i, '');
+    document.getElementById('p2iInfo').innerHTML = '<div class="frow"><span class="nm">' + f.name + '</span><span class="sz">' + fmt(f.size) + ' · 共 ' + doc.getPageCount() + ' 页</span></div>';
+    document.getElementById('p2iGo').disabled = false;
+    pLog.say('');
+  } catch (e) { pLog.say('读不了这个文件：' + e.message, true); }
+};
+document.getElementById('p2iGo').onclick = async () => { if (!p2iData) return; const btn = document.getElementById('p2iGo'); btn.disabled = true; try { const pdf = await pdfjsLib.getDocument({ data: p2iData.slice(0) }).promise; const N = pdf.numPages; const scale = parseFloat(document.getElementById('p2iScale').value); for (let i = 1; i <= N; i++) { pLog.say('正在导出第 ' + i + ' / ' + N + ' 页…'); const page = await pdf.getPage(i); const vp = page.getViewport({ scale }); const cv = document.createElement('canvas'); cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height); const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); await page.render({ canvasContext: cx, viewport: vp }).promise; const blob = await new Promise(r => cv.toBlob(r, 'image/png')); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = p2iName + '-page-' + i + '.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); await new Promise(r => setTimeout(r, 350)); } pLog.say('完成：共导出 ' + N + ' 页 PNG。如果只下来一部分，是浏览器拦了多文件下载，在地址栏允许本站多下载即可。'); } catch (e) { pLog.say('出错了：' + e.message, true); } btn.disabled = false; };
 </script>
 </body>
 </html>
