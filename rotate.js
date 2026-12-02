@@ -31,3 +31,15 @@ function fitRect(imgW, imgH, pageW, pageH) {
   const height = imgH * scale;
   return { x: (pageW - width) / 2, y: (pageH - height) / 2, width, height };
 }
+
+// buildOrganizedPdf — 由 OpenRouter 免费模型生成（ERNIE 免费版），Yuzu 已验证
+async function buildOrganizedPdf(arrayBuffer, items) {
+  const src = await PDFLib.PDFDocument.load(arrayBuffer);
+  const out = await PDFLib.PDFDocument.create();
+  for (const it of items) {
+    const [page] = await out.copyPages(src, [it.src]);
+    if (it.add) page.setRotation(PDFLib.degrees((page.getRotation().angle + it.add) % 360));
+    out.addPage(page);
+  }
+  return await out.save();
+}
