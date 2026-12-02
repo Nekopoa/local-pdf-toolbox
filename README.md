@@ -39,6 +39,7 @@ LICENSE             MIT
 - [x] v0.2 旋转页签接入界面（界面代码由 OpenRouter 免费模型生成，已验收）
 - [x] v1 已上线：仓库 Nekopoa/local-pdf-toolbox，GitHub Pages https://nekopoa.github.io/local-pdf-toolbox/（2026-12-01，旋转功能已在线上页面实测通过）
 - [x] v1.1 图片转 PDF、PDF 转图片（界面代码同样由 OpenRouter 免费模型生成、逐段验收）
+- [x] v1.2 中英双语界面（右上角 EN / 中文切换，选择会记住；英文文案由 OpenRouter 免费模型翻译）
 - [ ] v0.4 中英双语界面
 
 ## 名字备选

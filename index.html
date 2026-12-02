@@ -42,102 +42,103 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>离线 PDF 工具箱<span class="badge">v1.1</span></h1>
-  <p class="sub">合并、拆分、压缩、旋转、图片转 PDF、PDF 转图片，全部在你这台设备上完成，文件不上传任何服务器。<br>程序库已打包在 vendor/ 里，断网也能打开使用。</p>
+  <div style="text-align:right;margin-bottom:6px;"><button class="mini" id="langBtn">EN</button></div>
+  <h1><span data-i18n="title">离线 PDF 工具箱</span><span class="badge">v1.2</span></h1>
+  <p class="sub" data-i18n="sub">合并、拆分、压缩、旋转、图片转 PDF、PDF 转图片，全部在你这台设备上完成，文件不上传任何服务器。<br>程序库已打包在 vendor/ 里，断网也能打开使用。</p>
 
   <div class="tabs">
-    <div class="tab on" data-p="merge">合并</div>
-    <div class="tab" data-p="split">拆分</div>
-    <div class="tab" data-p="compress">压缩</div>
-    <div class="tab" data-p="rotate">旋转</div>
-    <div class="tab" data-p="img2pdf">图片转 PDF</div>
-    <div class="tab" data-p="pdf2img">PDF 转图片</div>
+    <div class="tab on" data-p="merge" data-i18n="tab_merge">合并</div>
+    <div class="tab" data-p="split" data-i18n="tab_split">拆分</div>
+    <div class="tab" data-p="compress" data-i18n="tab_compress">压缩</div>
+    <div class="tab" data-p="rotate" data-i18n="tab_rotate">旋转</div>
+    <div class="tab" data-p="img2pdf" data-i18n="tab_img2pdf">图片转 PDF</div>
+    <div class="tab" data-p="pdf2img" data-i18n="tab_pdf2img">PDF 转图片</div>
   </div>
 
   <!-- 合并 -->
   <section class="panel on" id="p-merge">
-    <div class="drop" id="mergeDrop">点击选择多个 PDF（可多次添加）<br>用 ↑ ↓ 调整合并顺序</div>
+    <div class="drop" id="mergeDrop" data-i18n="merge_drop">点击选择多个 PDF（可多次添加）<br>用 ↑ ↓ 调整合并顺序</div>
     <input type="file" id="mergeFiles" accept="application/pdf" multiple>
     <div id="mergeList"></div>
-    <button class="go" id="mergeGo" disabled>合并并下载</button>
+    <button class="go" id="mergeGo" disabled data-i18n="merge_go">合并并下载</button>
     <div class="stat" id="mergeStat"></div>
     <div class="log" id="mergeLog"></div>
   </section>
 
   <!-- 拆分 -->
   <section class="panel" id="p-split">
-    <div class="drop" id="splitDrop">点击选择一个 PDF</div>
+    <div class="drop" id="splitDrop" data-i18n="split_drop">点击选择一个 PDF</div>
     <input type="file" id="splitFile" accept="application/pdf">
     <div id="splitInfo"></div>
     <div class="opt">
-      <label><input type="radio" name="splitMode" value="range" checked> 按范围提取成一个文件</label><br>
-      <input type="text" id="splitRange" placeholder="例如 1-3,5,8-10">
-      <label><input type="radio" name="splitMode" value="each"> 每一页拆成单独文件（逐个下载）</label>
+      <label><input type="radio" name="splitMode" value="range" checked> <span data-i18n="split_range_mode">按范围提取成一个文件</span></label><br>
+      <input type="text" id="splitRange" placeholder="例如 1-3,5,8-10" data-i18n-ph="split_range_ph">
+      <label><input type="radio" name="splitMode" value="each"> <span data-i18n="split_each_mode">每一页拆成单独文件（逐个下载）</span></label>
     </div>
-    <button class="go" id="splitGo" disabled>拆分并下载</button>
+    <button class="go" id="splitGo" disabled data-i18n="split_go">拆分并下载</button>
     <div class="log" id="splitLog"></div>
   </section>
 
   <!-- 压缩 -->
   <section class="panel" id="p-compress">
-    <div class="drop" id="compDrop">点击选择一个 PDF</div>
+    <div class="drop" id="compDrop" data-i18n="comp_drop">点击选择一个 PDF</div>
     <input type="file" id="compFile" accept="application/pdf">
     <div id="compInfo"></div>
     <div class="opt">
-      清晰度 / 体积：
+      <span data-i18n="comp_level_label">清晰度 / 体积：</span>
       <select id="compLevel">
-        <option value="110">最小体积（110 DPI，适合纯扫描件）</option>
-        <option value="150" selected>均衡（150 DPI，推荐）</option>
-        <option value="200">更清晰（200 DPI，体积较大）</option>
+        <option value="110" data-i18n="comp_110">最小体积（110 DPI，适合纯扫描件）</option>
+        <option value="150" selected data-i18n="comp_150">均衡（150 DPI，推荐）</option>
+        <option value="200" data-i18n="comp_200">更清晰（200 DPI，体积较大）</option>
       </select>
     </div>
-    <div class="note">压缩原理是把每页重画成图片再组装，扫描件能小很多；代价是文字会变成图片、不能再选中复制。纯文字 PDF 本来就不大，压完可能反而变大，试完会如实告诉你结果。</div>
-    <button class="go" id="compGo" disabled>压缩并下载</button>
+    <div class="note" data-i18n="comp_note">压缩原理是把每页重画成图片再组装，扫描件能小很多；代价是文字会变成图片、不能再选中复制。纯文字 PDF 本来就不大，压完可能反而变大，试完会如实告诉你结果。</div>
+    <button class="go" id="compGo" disabled data-i18n="comp_go">压缩并下载</button>
     <div class="stat" id="compStat"></div>
     <div class="log" id="compLog"></div>
   </section>
 
   <!-- 旋转 -->
   <section class="panel" id="p-rotate">
-    <div class="drop" id="rotDrop">点击选择一个 PDF</div>
+    <div class="drop" id="rotDrop" data-i18n="rot_drop">点击选择一个 PDF</div>
     <input type="file" id="rotFile" accept="application/pdf">
     <div id="rotInfo"></div>
     <div class="opt">
-      <label><input type="radio" name="rotAngle" value="90" checked> 顺时针 90°</label>
+      <label><input type="radio" name="rotAngle" value="90" checked> <span data-i18n="rot_90">顺时针 90°</span></label>
       <label><input type="radio" name="rotAngle" value="180"> 180°</label>
       <label><input type="radio" name="rotAngle" value="270"> 270°</label>
     </div>
-    <button class="go" id="rotGo" disabled>旋转并下载</button>
+    <button class="go" id="rotGo" disabled data-i18n="rot_go">旋转并下载</button>
     <div class="log" id="rotLog"></div>
   </section>
 
   <!-- 图片转 PDF -->
   <section class="panel" id="p-img2pdf">
-    <div class="drop" id="i2pDrop">点击选择多张图片（JPG / PNG，可多次添加）<br>用 ↑ ↓ 调整页面顺序</div>
+    <div class="drop" id="i2pDrop" data-i18n="i2p_drop">点击选择多张图片（JPG / PNG，可多次添加）<br>用 ↑ ↓ 调整页面顺序</div>
     <input type="file" id="i2pFiles" accept="image/jpeg,image/png" multiple>
     <div id="i2pList"></div>
-    <button class="go" id="i2pGo" disabled>生成 PDF 并下载</button>
+    <button class="go" id="i2pGo" disabled data-i18n="i2p_go">生成 PDF 并下载</button>
     <div class="log" id="i2pLog"></div>
   </section>
 
   <!-- PDF 转图片 -->
   <section class="panel" id="p-pdf2img">
-    <div class="drop" id="p2iDrop">点击选择一个 PDF</div>
+    <div class="drop" id="p2iDrop" data-i18n="p2i_drop">点击选择一个 PDF</div>
     <input type="file" id="p2iFile" accept="application/pdf">
     <div id="p2iInfo"></div>
     <div class="opt">
-      清晰度：
+      <span data-i18n="p2i_level_label">清晰度：</span>
       <select id="p2iScale">
-        <option value="1">普通（1 倍）</option>
-        <option value="2" selected>清晰（2 倍）</option>
-        <option value="3">超清（3 倍）</option>
+        <option value="1" data-i18n="p2i_1">普通（1 倍）</option>
+        <option value="2" selected data-i18n="p2i_2">清晰（2 倍）</option>
+        <option value="3" data-i18n="p2i_3">超清（3 倍）</option>
       </select>
     </div>
-    <button class="go" id="p2iGo" disabled>逐页下载 PNG</button>
+    <button class="go" id="p2iGo" disabled data-i18n="p2i_go">逐页下载 PNG</button>
     <div class="log" id="p2iLog"></div>
   </section>
 
-  <footer>local-pdf-toolbox · v1.1<br>所有处理都在本地完成，没有服务器接收你的文件</footer>
+  <footer>local-pdf-toolbox · v1.2<br><span data-i18n="footer">所有处理都在本地完成，没有服务器接收你的文件</span></footer>
 </div>
 
 <script>
@@ -152,6 +153,22 @@ function download(bytes, name){
   setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
 }
 function logger(id){ const el=document.getElementById(id); return { say:(t,err)=>{ el.innerHTML = t; el.className = "log"+(err?" err":""); } }; }
+/* ---------- 中英双语（英文文案由 OpenRouter 免费模型翻译，Yuzu 已验收） ---------- */
+const I18N = { zh: {"title": "离线 PDF 工具箱", "sub": "合并、拆分、压缩、旋转、图片转 PDF、PDF 转图片，全部在你这台设备上完成，文件不上传任何服务器。<br>程序库已打包在 vendor/ 里，断网也能打开使用。", "tab_merge": "合并", "tab_split": "拆分", "tab_compress": "压缩", "tab_rotate": "旋转", "tab_img2pdf": "图片转 PDF", "tab_pdf2img": "PDF 转图片", "merge_drop": "点击选择多个 PDF（可多次添加）<br>用 ↑ ↓ 调整合并顺序", "merge_go": "合并并下载", "split_drop": "点击选择一个 PDF", "split_range_mode": "按范围提取成一个文件", "split_range_ph": "例如 1-3,5,8-10", "split_each_mode": "每一页拆成单独文件（逐个下载）", "split_go": "拆分并下载", "comp_drop": "点击选择一个 PDF", "comp_level_label": "清晰度 / 体积：", "comp_110": "最小体积（110 DPI，适合纯扫描件）", "comp_150": "均衡（150 DPI，推荐）", "comp_200": "更清晰（200 DPI，体积较大）", "comp_note": "压缩原理是把每页重画成图片再组装，扫描件能小很多；代价是文字会变成图片、不能再选中复制。纯文字 PDF 本来就不大，压完可能反而变大，试完会如实告诉你结果。", "comp_go": "压缩并下载", "rot_drop": "点击选择一个 PDF", "rot_90": "顺时针 90°", "rot_go": "旋转并下载", "i2p_drop": "点击选择多张图片（JPG / PNG，可多次添加）<br>用 ↑ ↓ 调整页面顺序", "i2p_go": "生成 PDF 并下载", "p2i_drop": "点击选择一个 PDF", "p2i_level_label": "清晰度：", "p2i_1": "普通（1 倍）", "p2i_2": "清晰（2 倍）", "p2i_3": "超清（3 倍）", "p2i_go": "逐页下载 PNG", "footer": "所有处理都在本地完成，没有服务器接收你的文件", "merging": "合并中…", "merge_done": "完成：共 {pages} 页，合并后 {size}，已开始下载 merged.pdf", "merge_err": "出错了：{msg}（加密过的 PDF 不能合并）", "unreadable": "读不了这个文件：{msg}", "page_count": "共 {total} 页", "err_range": "页码 {i} 超出范围（共 {total} 页）", "err_badpart": "看不懂这段：{part}", "err_norange": "先填要提取的页码范围", "extracting": "提取中…", "extract_done": "完成：提取了 {count} 页，已开始下载", "splitting_each": "正在逐个下载：第 {i} / {total} 页…", "split_done": "完成：共拆出 {total} 个文件。如果只下来一部分，是浏览器拦了多文件下载，在地址栏允许本站多下载即可。", "error_prefix": "出错了：{msg}", "processing_page": "正在处理第 {i} / {total} 页…", "comp_done": "完成：{from} → {to}，小了 {pct}%，已开始下载", "comp_bigger": "处理完了，但新文件（{to}）没有比原文件（{from}）更小——这份多半是纯文字 PDF，本来就没多少可压的。文件还是下载给你了，用不用随你。", "rot_unreadable": "无法读取该 PDF：{msg}", "unknown_error": "未知错误", "rot_done": "已旋转 {angle}°，共 {pages} 页，文件已下载。", "rot_err": "旋转失败：{msg}", "i2p_done": "完成：{count} 张图片合成一个 PDF（{size}），已开始下载", "exporting_page": "正在导出第 {i} / {total} 页…", "p2i_done": "完成：共导出 {total} 页 PNG。如果只下来一部分，是浏览器拦了多文件下载，在地址栏允许本站多下载即可。"}, en: {"title": "Offline PDF Toolbox", "sub": "Merge, split, compress, rotate, image to PDF, and PDF to images—all done on your device, with no files uploaded to any server.<br>The libraries are bundled locally, so it also works offline.", "tab_merge": "Merge", "tab_split": "Split", "tab_compress": "Compress", "tab_rotate": "Rotate", "tab_img2pdf": "Image to PDF", "tab_pdf2img": "PDF to Images", "merge_drop": "Click to select multiple PDFs (you can add more later)<br>Use ↑ ↓ to adjust merge order", "merge_go": "Merge and Download", "split_drop": "Click to select a PDF", "split_range_mode": "Extract a range into one file", "split_range_ph": "e.g. 1-3,5,8-10", "split_each_mode": "Split every page into separate files (download one by one)", "split_go": "Split and Download", "comp_drop": "Click to select a PDF", "comp_level_label": "Clarity / size:", "comp_110": "Smallest size (110 DPI, best for pure scans)", "comp_150": "Balanced (150 DPI, recommended)", "comp_200": "Sharper (200 DPI, larger size)", "comp_note": "Compression works by rendering each page as an image and reassembling it, so scanned files can become much smaller; the trade-off is that text becomes an image and can no longer be selected or copied. Pure text PDFs are already small, so compression may make them larger—we’ll tell you the actual result honestly.", "comp_go": "Compress and Download", "rot_drop": "Click to select a PDF", "rot_90": "90° clockwise", "rot_go": "Rotate and Download", "i2p_drop": "Click to select multiple images (JPG / PNG, you can add more later)<br>Use ↑ ↓ to adjust page order", "i2p_go": "Generate PDF and Download", "p2i_drop": "Click to select a PDF", "p2i_level_label": "Clarity:", "p2i_1": "Normal (1x)", "p2i_2": "High (2x)", "p2i_3": "Ultra HD (3x)", "p2i_go": "Download each page as PNG", "footer": "All processing happens locally; no server receives your files.", "merging": "Merging…", "merge_done": "Done: {pages} pages total, {size} after merging, download of merged.pdf started", "merge_err": "Error: {msg} (encrypted PDFs cannot be merged)", "unreadable": "Couldn't read this file: {msg}", "page_count": "Total {total} pages", "err_range": "Page number {i} is out of range ({total} pages total)", "err_badpart": "Couldn't understand this part: {part}", "err_norange": "Enter the page range to extract first", "extracting": "Extracting…", "extract_done": "Done: extracted {count} pages, download started", "splitting_each": "Downloading one by one: page {i} / {total}…", "split_done": "Done: {total} files split. If only some downloaded, your browser blocked multiple file downloads; allow multiple downloads for this site in the address bar.", "error_prefix": "Error: {msg}", "processing_page": "Processing page {i} / {total}…", "comp_done": "Done: {from} → {to}, {pct}% smaller, download started", "comp_bigger": "Done, but the new file ({to}) is not smaller than the original ({from}) — this is likely a text-only PDF with little to compress. The file has been downloaded anyway; use it if you want.", "rot_unreadable": "Unable to read this PDF: {msg}", "unknown_error": "Unknown error", "rot_done": "Rotated {angle}°, {pages} pages total; file downloaded.", "rot_err": "Rotation failed: {msg}", "i2p_done": "Done: {count} images combined into one PDF ({size}), download started", "exporting_page": "Exporting page {i} / {total}…", "p2i_done": "Done: exported {total} PNG pages. If only some downloaded, your browser blocked multiple file downloads; allow multiple downloads for this site in the address bar."} };
+let LANG = 'zh';
+try { LANG = localStorage.getItem('lpt-lang') || 'zh'; } catch(e) {}
+if (!I18N[LANG]) LANG = 'zh';
+function T(key, params){ let s = (I18N[LANG] && I18N[LANG][key]) || I18N.zh[key] || key; if (params) for (const k in params) s = s.split('{'+k+'}').join(String(params[k])); return s; }
+function applyLang(){
+  document.querySelectorAll('[data-i18n]').forEach(el=>{ el.innerHTML = T(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el=>{ el.placeholder = T(el.dataset.i18nPh); });
+  document.title = T('title');
+  const b = document.getElementById('langBtn'); if (b) b.textContent = LANG === 'zh' ? 'EN' : '中文';
+}
+
+document.getElementById('langBtn').onclick = ()=>{ LANG = LANG === 'zh' ? 'en' : 'zh'; try { localStorage.setItem('lpt-lang', LANG); } catch(e) {} applyLang(); };
+applyLang();
+
 
 /* 标签页 */
 document.querySelectorAll(".tab").forEach(t=>{
@@ -188,7 +205,7 @@ document.getElementById("mergeFiles").onchange = e=>{
   e.target.value=""; renderMerge();
 };
 document.getElementById("mergeGo").onclick = async ()=>{
-  const btn = document.getElementById("mergeGo"); btn.disabled = true; mLog.say("合并中…");
+  const btn = document.getElementById("mergeGo"); btn.disabled = true; mLog.say(T('merging'));
   try{
     const out = await PDFDocument.create();
     let pages = 0;
@@ -200,9 +217,9 @@ document.getElementById("mergeGo").onclick = async ()=>{
     const bytes = await out.save();
     download(bytes, "merged.pdf");
     const st = document.getElementById("mergeStat"); st.style.display="block";
-    st.innerHTML = `完成：共 <b>${pages} 页</b>，合并后 ${fmt(bytes.length)}，已开始下载 merged.pdf`;
+    st.innerHTML = T('merge_done', {pages: '<b>'+pages+'</b>', size: fmt(bytes.length)});
     mLog.say("");
-  }catch(err){ mLog.say("出错了："+err.message+"（加密过的 PDF 不能合并）", true); }
+  }catch(err){ mLog.say(T('merge_err', {msg: err.message}), true); }
   btn.disabled = mergeItems.length < 2;
 };
 
@@ -217,9 +234,9 @@ document.getElementById("splitFile").onchange = async e=>{
     splitData = await f.arrayBuffer();
     const doc = await PDFDocument.load(splitData);
     document.getElementById("splitInfo").innerHTML =
-      `<div class="frow"><span class="nm">${f.name}</span><span class="sz">${fmt(f.size)} · 共 ${doc.getPageCount()} 页</span></div>`;
+      `<div class="frow"><span class="nm">${f.name}</span><span class="sz">${fmt(f.size)} · ${T('page_count', {total: doc.getPageCount()})}</span></div>`;
     document.getElementById("splitGo").disabled = false; sLog.say("");
-  }catch(err){ sLog.say("读不了这个文件："+err.message, true); }
+  }catch(err){ sLog.say(T('unreadable', {msg: err.message}), true); }
 };
 function parseRange(text, total){
   const pages = new Set();
@@ -227,11 +244,11 @@ function parseRange(text, total){
     const p = part.trim(); if(!p) continue;
     const m = p.match(/^(\d+)\s*-\s*(\d+)$/);
     if(m){ let a=+m[1], b=+m[2]; if(a>b) [a,b]=[b,a];
-      for(let i=a;i<=b;i++){ if(i<1||i>total) throw new Error("页码 "+i+" 超出范围（共 "+total+" 页）"); pages.add(i-1); } }
-    else if(/^\d+$/.test(p)){ const i=+p; if(i<1||i>total) throw new Error("页码 "+i+" 超出范围（共 "+total+" 页）"); pages.add(i-1); }
-    else throw new Error("看不懂这段："+p);
+      for(let i=a;i<=b;i++){ if(i<1||i>total) throw new Error(T('err_range', {i: i, total: total})); pages.add(i-1); } }
+    else if(/^\d+$/.test(p)){ const i=+p; if(i<1||i>total) throw new Error(T('err_range', {i: i, total: total})); pages.add(i-1); }
+    else throw new Error(T('err_badpart', {part: p}));
   }
-  if(!pages.size) throw new Error("先填要提取的页码范围");
+  if(!pages.size) throw new Error(T('err_norange'));
   return [...pages].sort((a,b)=>a-b);
 }
 document.getElementById("splitGo").onclick = async ()=>{
@@ -241,23 +258,23 @@ document.getElementById("splitGo").onclick = async ()=>{
     const total = src.getPageCount();
     const mode = document.querySelector("input[name=splitMode]:checked").value;
     if(mode === "range"){
-      sLog.say("提取中…");
+      sLog.say(T('extracting'));
       const idx = parseRange(document.getElementById("splitRange").value, total);
       const out = await PDFDocument.create();
       (await out.copyPages(src, idx)).forEach(p=>out.addPage(p));
       download(await out.save(), splitName+"-extract.pdf");
-      sLog.say("完成：提取了 "+idx.length+" 页，已开始下载");
+      sLog.say(T('extract_done', {count: idx.length}));
     }else{
       for(let i=0;i<total;i++){
         const out = await PDFDocument.create();
         (await out.copyPages(src, [i])).forEach(p=>out.addPage(p));
         download(await out.save(), splitName+"-page-"+(i+1)+".pdf");
-        sLog.say("正在逐个下载：第 "+(i+1)+" / "+total+" 页…");
+        sLog.say(T('splitting_each', {i: i+1, total: total}));
         await new Promise(r=>setTimeout(r,350));
       }
-      sLog.say("完成：共拆出 "+total+" 个文件。如果只下来一部分，是浏览器拦了多文件下载，在地址栏允许本站多下载即可。");
+      sLog.say(T('split_done', {total: total}));
     }
-  }catch(err){ sLog.say("出错了："+err.message, true); }
+  }catch(err){ sLog.say(T('error_prefix', {msg: err.message}), true); }
   btn.disabled = false;
 };
 
@@ -282,7 +299,7 @@ document.getElementById("compGo").onclick = async ()=>{
     const pdf = await pdfjsLib.getDocument({data}).promise;
     const out = await PDFDocument.create();
     for(let i=1;i<=pdf.numPages;i++){
-      cLog.say("正在处理第 "+i+" / "+pdf.numPages+" 页…");
+      cLog.say(T('processing_page', {i: i, total: pdf.numPages}));
       const page = await pdf.getPage(i);
       const base = page.getViewport({scale:1});
       const vp = page.getViewport({scale: dpi/72});
@@ -301,10 +318,10 @@ document.getElementById("compGo").onclick = async ()=>{
     const st = document.getElementById("compStat"); st.style.display="block";
     const pct = Math.round((1 - bytes.length/compFile.size)*100);
     st.innerHTML = pct > 0
-      ? `完成：${fmt(compFile.size)} → <b>${fmt(bytes.length)}</b>，小了 ${pct}%，已开始下载`
-      : `处理完了，但新文件（${fmt(bytes.length)}）没有比原文件（${fmt(compFile.size)}）更小——这份多半是纯文字 PDF，本来就没多少可压的。文件还是下载给你了，用不用随你。`;
+      ? T('comp_done', {from: fmt(compFile.size), to: '<b>'+fmt(bytes.length)+'</b>', pct: pct})
+      : T('comp_bigger', {from: fmt(compFile.size), to: fmt(bytes.length)});
     cLog.say("");
-  }catch(err){ cLog.say("出错了："+err.message, true); }
+  }catch(err){ cLog.say(T('error_prefix', {msg: err.message}), true); }
   btn.disabled = false;
 };
 
@@ -335,14 +352,14 @@ rotFile.addEventListener('change', async () => {
     nm.textContent = file.name;
     const sz = document.createElement('span');
     sz.className = 'sz';
-    sz.textContent = fmt(file.size) + ' · 共 ' + doc.getPageCount() + ' 页';
+    sz.textContent = fmt(file.size) + ' · ' + T('page_count', {total: doc.getPageCount()});
     row1.appendChild(nm);
     row1.appendChild(sz);
     rotInfo.appendChild(row1);
     rotGo.disabled = false;
   } catch (err) {
     rotInfo.innerHTML = '';
-    rotLog.say('无法读取该 PDF：' + (err && err.message ? err.message : '未知错误'), true);
+    rotLog.say(T('rot_unreadable', {msg: (err && err.message ? err.message : T('unknown_error'))}), true);
   }
 });
 rotGo.addEventListener('click', async () => {
@@ -355,9 +372,9 @@ rotGo.addEventListener('click', async () => {
     const base = rotState.file.name.replace(/\.pdf$/i, '');
     download(bytes, base + '-rotated.pdf');
     const pages = rotState.doc ? rotState.doc.getPageCount() : 0;
-    rotLog.say('已旋转 ' + angle + '°，共 ' + pages + ' 页，文件已下载。');
+    rotLog.say(T('rot_done', {angle: angle, pages: pages}));
   } catch (err) {
-    rotLog.say('旋转失败：' + (err && err.message ? err.message : '未知错误'), true);
+    rotLog.say(T('rot_err', {msg: (err && err.message ? err.message : T('unknown_error'))}), true);
   } finally {
     rotGo.disabled = false;
   }
@@ -418,9 +435,9 @@ rotGo.addEventListener('click', async () => {
       }
       const bytes = await out.save();
       download(bytes, 'images.pdf');
-      lg.say('完成：' + imgs.length + ' 张图片合成一个 PDF（' + fmt(bytes.length) + '），已开始下载');
+      lg.say(T('i2p_done', {count: imgs.length, size: fmt(bytes.length)}));
     } catch (e) {
-      lg.say('出错了：' + e.message, true);
+      lg.say(T('error_prefix', {msg: e.message}), true);
     }
     go.disabled = imgs.length < 1;
   };
@@ -436,12 +453,12 @@ document.getElementById('p2iFile').onchange = async () => {
     p2iData = await f.arrayBuffer();
     const doc = await PDFDocument.load(p2iData.slice(0));
     p2iName = f.name.replace(/\.pdf$/i, '');
-    document.getElementById('p2iInfo').innerHTML = '<div class="frow"><span class="nm">' + f.name + '</span><span class="sz">' + fmt(f.size) + ' · 共 ' + doc.getPageCount() + ' 页</span></div>';
+    document.getElementById('p2iInfo').innerHTML = '<div class="frow"><span class="nm">' + f.name + '</span><span class="sz">' + fmt(f.size) + ' · ' + T('page_count', {total: doc.getPageCount()}) + '</span></div>';
     document.getElementById('p2iGo').disabled = false;
     pLog.say('');
-  } catch (e) { pLog.say('读不了这个文件：' + e.message, true); }
+  } catch (e) { pLog.say(T('unreadable', {msg: e.message}), true); }
 };
-document.getElementById('p2iGo').onclick = async () => { if (!p2iData) return; const btn = document.getElementById('p2iGo'); btn.disabled = true; try { const pdf = await pdfjsLib.getDocument({ data: p2iData.slice(0) }).promise; const N = pdf.numPages; const scale = parseFloat(document.getElementById('p2iScale').value); for (let i = 1; i <= N; i++) { pLog.say('正在导出第 ' + i + ' / ' + N + ' 页…'); const page = await pdf.getPage(i); const vp = page.getViewport({ scale }); const cv = document.createElement('canvas'); cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height); const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); await page.render({ canvasContext: cx, viewport: vp }).promise; const blob = await new Promise(r => cv.toBlob(r, 'image/png')); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = p2iName + '-page-' + i + '.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); await new Promise(r => setTimeout(r, 350)); } pLog.say('完成：共导出 ' + N + ' 页 PNG。如果只下来一部分，是浏览器拦了多文件下载，在地址栏允许本站多下载即可。'); } catch (e) { pLog.say('出错了：' + e.message, true); } btn.disabled = false; };
+document.getElementById('p2iGo').onclick = async () => { if (!p2iData) return; const btn = document.getElementById('p2iGo'); btn.disabled = true; try { const pdf = await pdfjsLib.getDocument({ data: p2iData.slice(0) }).promise; const N = pdf.numPages; const scale = parseFloat(document.getElementById('p2iScale').value); for (let i = 1; i <= N; i++) { pLog.say(T('exporting_page', {i: i, total: N})); const page = await pdf.getPage(i); const vp = page.getViewport({ scale }); const cv = document.createElement('canvas'); cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height); const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); await page.render({ canvasContext: cx, viewport: vp }).promise; const blob = await new Promise(r => cv.toBlob(r, 'image/png')); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = p2iName + '-page-' + i + '.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); await new Promise(r => setTimeout(r, 350)); } pLog.say(T('p2i_done', {total: N})); } catch (e) { pLog.say(T('error_prefix', {msg: e.message}), true); } btn.disabled = false; };
 </script>
 </body>
 </html>
